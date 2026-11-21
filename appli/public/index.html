@@ -437,6 +437,11 @@ textarea.brouillon{min-height:200px;line-height:32px;padding:6px 14px 6px 40px;b
 .chart{overflow-x:auto}
 .chart svg{display:block;width:100%;min-width:420px;height:auto}
 .chart text{fill:var(--ink-soft);font-size:11px;font-family:var(--f-body)}
+.radar svg{display:block;width:100%;max-width:620px;margin:0 auto;height:auto}
+.radar .rd-nom{font-size:14px;font-weight:700;font-family:var(--f-body)}
+.radar .rd-val{fill:var(--ink)}
+.radar .rd-sous{fill:var(--ink-soft);font-size:11px;font-weight:400}
+.radar .rd-pct{fill:var(--ink-soft);font-size:10px;font-family:var(--f-body)}
 table.t{border-collapse:separate;border-spacing:0;width:100%;font-variant-numeric:tabular-nums}
 table.t td,table.t th{padding:9px 10px;border-bottom:2px dashed var(--line);text-align:left}
 table.t tr:last-child td{border-bottom:0}
@@ -846,6 +851,7 @@ details.defis-jour>p{margin:0 0 8px}
 <script src="questions.js"></script>
 <script src="doublons.js"></script>
 <script src="evaluations.js"></script>
+<script src="radar.js"></script>
 <script src="semaine.js"></script>
 <script src="tables.js"></script>
 <script src="accueil.js"></script>
@@ -2592,6 +2598,24 @@ function progLecon(id){
 }
 function compteurs(cs){const n={avenir:0,vu:0,fragile:0,progres:0,acquis:0,total:cs.length};cs.forEach(c=>n[etatComp(c).etat]++);n.vus=n.total-n.avenir;return n}
 function barre(n){const t=n.total||1;return `<div class="pbar" role="img" aria-label="${n.acquis} sus, ${n.progres} en bonne voie, ${n.fragile} à retravailler, ${n.vu} vus en classe, ${n.avenir} pas encore vus">${['acquis','progres','vu','fragile'].map(k=>n[k]?`<i style="width:${100*n[k]/t}%;background:${ETAT_COUL[k]}"></i>`:'').join('')}</div>`}
+/* Le radar : dans chaque matière, ce qui est su parmi ce qui a été vu en classe. pourParent : le texte parle de l'enfant à la 3e personne. */
+const NOM_RADAR={francais:'Français',maths:'Maths',histoire:'Histoire',geographie:'Géographie',sciences:'Sciences',emc:'EMC'};
+function vRadar(pourParent){
+  const ms=PROG_MATS.map(id=>{const n=compteurs(COMPETENCES.filter(c=>c.m===id));return {id,n,...axesRadar(n)}});
+  if(!ms.some(x=>x.vus))return '';
+  const axes=ms.map(({id,n,vus,total,maitrise})=>({nom:NOM_RADAR[id]||M(id).nom,c:M(id).c,maitrise,
+    sous:!vus?'pas encore commencé':`${vus}/${total} objectif${vus>1?'s':''} vu${vus>1?'s':''}${maitrise===null?' · trop tôt':''}`,
+    titre:`${M(id).nom} : ${n.acquis} su${n.acquis>1?'s':''}, ${n.progres} en bonne voie, ${n.fragile} à retravailler, ${n.vu} pas encore vérifié${n.vu>1?'s':''} ; ${vus} objectif${vus>1?'s':''} vu${vus>1?'s':''} en classe sur ${total}`}));
+  // Le plus avancé et le plus à travailler, parmi les matières assez commencées pour avoir une maîtrise.
+  const vus=ms.filter(x=>x.maitrise!==null).sort((a,b)=>b.maitrise-a.maitrise),fort=vus[0],faible=vus[vus.length-1];
+  const qui=esc(prenom());
+  const phrase=fort&&fort.maitrise>0?(pourParent?`${qui} est le plus à l'aise en <b>${esc(M(fort.id).nom)}</b>`:accorder(`Tu es le plus fort[/e] en <b>${esc(M(fort.id).nom)}</b>`))
+    +(faible!==fort&&faible.maitrise<fort.maitrise?` · ${pourParent?'le plus à travailler':'à travailler'} : <b>${esc(M(faible.id).nom)}</b>`:'')+'.':'';
+  return `<section class="card"><div class="sec-title"><h3>${pourParent?`Où en est ${qui}, matière par matière`:'Où j\'en suis, matière par matière'}</h3></div>
+    <div class="radar">${radarSVG(axes)}</div>
+    ${phrase?`<p class="small">${phrase}</p>`:''}
+    <p class="small muted">${pourParent?`Pour chaque matière, parmi ce qui a déjà été vu en classe, la part qui est sue d'après les quiz, les exercices du cahier et les évaluations (« En bonne voie » compte pour moitié). Sous le nom, l'avancée dans le programme de CM1.`:'Pour chaque matière : ce que tu sais déjà, parmi ce que tu as vu en classe. Plus la zone verte est grande, mieux c\'est : elle grandit avec tes quiz et tes évaluations.'}</p></section>`;
+}
 /* À relier par l'IA : ce qui n'a aucun objectif, et ce que l'appli a seulement deviné. */
 const aRelier=()=>[...all('lecons').filter(l=>!l.horsProgramme&&(!(l.competences||[]).length||l.lien==='auto')).map(x=>['l',x]),
   ...all('devoirs').filter(d=>d.type!=='Matériel à apporter'&&(!(d.competences||[]).length||d.lien==='auto')).map(x=>['d',x]),
@@ -3204,6 +3228,7 @@ function vNotes(){
   const evs=evaluationsLecons(all('lecons'));
   const secEv=evs.length?`<section class="card stack"><h3>Mes évaluations par compétence</h3><p class="small muted">Niveaux de 1 à 4 donnés par la maîtresse : 4 = très bien acquis, 1 = pas encore acquis.</p>${evs.map(itemEvaluation).join('')}</section>`:'';
   return `<h2>Mes notes</h2>
+  ${vRadar(false)}
   <section class="card"><h3>Ajouter une note</h3><form class="form-grid" data-form="note">
     <label class="f">Évaluation<input type="text" id="nt-int" name="intitule" placeholder="ex : dictée n°3" required></label>
     <label class="f">Matière<select id="nt-mat" name="matiere">${matOptions('francais')}</select></label>
@@ -3478,6 +3503,7 @@ function vParents(){
   ${page==='suivi'?`<section class="card stack"><h3>À valider</h3>${ach.length?ach.map(a=>`<div class="reward"><span>${esc(titreDemande(a))} <span class="cost">${a.palier?'offert':a.cout}</span></span><span class="row"><button class="btn primary" data-act="valider" data-id="${a.id}">Accorder</button><button class="btn" data-act="refuser" data-id="${a.id}">Refuser</button></span></div>`).join(''):'<p class="small muted">Aucune demande en attente.</p>'}
     ${etoilesDetail()}</section>
   ${vQuizRecents()}
+  ${vRadar(true)}
   ${vSemaine(`<div class="row"><button class="btn primary" data-act="tab" data-v="programme">🗺️ Programme CM1 : où en est ${esc(prenom())}</button></div>`)}
   `:page==='couts'?vCouts()
   :page==='maj'?vMaj()
