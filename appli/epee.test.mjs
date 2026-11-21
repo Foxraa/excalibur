@@ -9,8 +9,8 @@ let n = 0;
 const q = (score, total, o = {}) => ({ score, total, duree: 300, date: J, createdAt: n++, termine: true, leconIds: ["l" + n], niveau: "normal", ...o });
 const couleur = (liste) => noteDuJour(liste, J)?.couleur;
 
-test("les cinq couleurs de l'épée", () => {
-  assert.deepEqual(COULEURS_EPEE.map(c => c.id), ["rouge", "orange", "jaune", "vert", "bleu"]);
+test("les six couleurs de l'épée", () => {
+  assert.deepEqual(COULEURS_EPEE.map(c => c.id), ["rouge", "orange", "jaune", "vert", "bleu", "diamant"]);
   assert.equal(COULEURS_EPEE[3].nomF, "verte");
   assert.equal(COULEURS_EPEE[4].c, "#228be6");
 });
@@ -157,4 +157,25 @@ test("dynamique : trois derniers jours au vert ou mieux", () => {
   const t = dynamique([...serie(3, .8, 3), ...serie(4, .8, 2), ...serie(7, .8, 2)], arme);
   assert.match(t, /de suite/);
   assert.doesNotMatch(dynamique([...serie(2, .8, 3), ...serie(5, .8, 2), ...serie(7, .8, 2)], arme), /de suite/);
+});
+
+test("bleu et 5 quiz à 100 % : diamant", () => {
+  const l = [q(9, 10, { duree: 900 }), ...Array.from({ length: 5 }, () => q(10, 10))];
+  assert.equal(couleur(l), "diamant");
+  const note = noteDuJour(l, J);
+  assert.equal(nomEpee(note, { nom: "Épée", feminin: true }), "Épée de diamant");
+  assert.match(conseilEpee(note, { ton: "ton épée" }), /diamant/);
+});
+test("bleu et 4 quiz à 100 % seulement : bleu, avec le compte restant", () => {
+  const l = [q(9, 10, { duree: 900 }), ...Array.from({ length: 4 }, () => q(10, 10))];
+  assert.equal(couleur(l), "bleu");
+  assert.match(conseilEpee(noteDuJour(l, J), { ton: "ton épée" }), /Encore 1 quiz à 100 %/);
+});
+test("les défis à 100 % ne comptent pas pour le diamant", () => {
+  const l = [q(9, 10, { duree: 900 }), ...Array.from({ length: 5 }, () => q(10, 10, { defi: true }))];
+  assert.equal(couleur(l), "bleu");
+});
+test("5 quiz à 100 % sans 15 minutes de travail : pas de diamant", () => {
+  const l = Array.from({ length: 5 }, () => q(10, 10, { duree: 60 }));
+  assert.equal(couleur(l), "jaune");
 });

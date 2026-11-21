@@ -83,7 +83,7 @@ Chaque habillage existe en clair et en sombre. Dans les réglages, « Couleurs �
 
 ## Les couleurs de l'épée
 
-L'épée du jour va du rouge au bleu et ne redescend jamais dans la journée. Rouge : moins de 3 réponses, ou quiz bâclés. Orange : moins de 50 % de bonnes réponses. Jaune : moins de 70 %, ou moins de 15 minutes de travail. Vert : le reste. Bleu : au moins 85 % sur un vrai quiz (leçon nouvelle ou pas réussie récemment). Les défis et les quiz Faciles ne comptent pas comme vrais quiz. Dans « Mes épées », le jour même n'apparaît qu'à partir de 18 h. Tous les seuils sont en haut de `public/epee.js` (objet `SEUILS`).
+L'épée du jour va du rouge au bleu, puis au diamant, et ne redescend jamais dans la journée. Rouge : moins de 3 réponses, ou quiz bâclés. Orange : moins de 50 % de bonnes réponses. Jaune : moins de 70 %, ou moins de 15 minutes de travail. Vert : le reste. Bleu : au moins 85 % sur un vrai quiz (leçon nouvelle ou pas réussie récemment). Diamant : bleu, et au moins 5 quiz à 100 % dans la journée (les défis ne comptent pas). Les défis et les quiz Faciles ne comptent pas comme vrais quiz. Dans « Mes épées », le jour même n'apparaît qu'à partir de 18 h. Tous les seuils sont en haut de `public/epee.js` (objet `SEUILS`).
 
 ## Le code parent
 

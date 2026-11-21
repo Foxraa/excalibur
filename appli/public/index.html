@@ -1974,7 +1974,7 @@ const noteEpee=()=>noteDuJour(all('quiz'),TODAY());
 const rangEpee=()=>{const n=noteEpee();return n?n.rang:-1};
 // Annonce la montée de l'épée ; le rang est lu avant l'enregistrement du quiz, comme pour annonceMission.
 function annonceEpee(avant){const n=noteEpee();if(!n||n.rang<1||n.rang<=avant)return;const ton=SK().arme.ton;
-  setTimeout(()=>{toast(`${ton[0].toUpperCase()+ton.slice(1)} passe ${n.couleur==='orange'?"à l'orange":'au '+n.nom} !`);if(n.rang===4)confettis()},1600)}
+  setTimeout(()=>{toast(`${ton[0].toUpperCase()+ton.slice(1)} ${n.couleur==='diamant'?'devient diamant':'passe '+(n.couleur==='orange'?"à l'orange":'au '+n.nom)} !`);if(n.rang>=4)confettis()},1600)}
 // L'objet du thème sur son rocher ; couleur=null : au repos, en gris. Le halo n'apparaît que lorsque l'objet a une couleur.
 function dessinEpee(couleur){
   const c=couleur?COULEURS_EPEE.find(x=>x.id===couleur).c:'#adb5bd',ln='stroke="#000" stroke-opacity=".28" stroke-width="2"';
@@ -1995,7 +1995,10 @@ function dessinEpee(couleur){
     mytho:`<circle cx="40" cy="62" r="31" fill="${c}" ${ln}/><circle cx="40" cy="62" r="25" fill="none" stroke="#fff" stroke-width="2.4" opacity=".5"/><path d="M50.0 62.0L57.0 62.0M47.1 69.1L52.0 74.0M40.0 72.0L40.0 79.0M32.9 69.1L28.0 74.0M30.0 62.0L23.0 62.0M32.9 54.9L28.0 50.0M40.0 52.0L40.0 45.0M47.1 54.9L52.0 50.0" stroke="#ffd43b" stroke-width="3" stroke-linecap="round"/><circle cx="40" cy="62" r="7" ${or}/><path d="M18 50q6-14 20-18" stroke="#fff" stroke-width="3" fill="none" opacity=".55" stroke-linecap="round"/>`,
     om:`<circle cx="40" cy="62" r="30" fill="${c}" ${ln}/><path d="M40.0 53.0L48.6 59.2L45.3 69.3L34.7 69.3L31.4 59.2z" fill="#fff" stroke="#000" stroke-opacity=".35" stroke-width="1.5" stroke-linejoin="round"/><path d="M40.0 53.0L40.0 40.0M48.6 59.2L60.9 55.2M45.3 69.3L52.9 79.8M34.7 69.3L27.1 79.8M31.4 59.2L19.1 55.2" stroke="#000" stroke-opacity=".3" stroke-width="1.6"/><path d="M20 48q6-12 20-16" stroke="#fff" stroke-width="3" fill="none" opacity=".55" stroke-linecap="round"/>`
   }[skinId()];
-  return `<svg viewBox="0 0 80 130" aria-hidden="true">${halo}${objet}${rocher}</svg>`;
+  // Le diamant : des éclats blancs autour de l'objet.
+  const eclat=(x,y,t)=>`<path d="M${x} ${y-t}L${x+t*.3} ${y-t*.3}L${x+t} ${y}L${x+t*.3} ${y+t*.3}L${x} ${y+t}L${x-t*.3} ${y+t*.3}L${x-t} ${y}L${x-t*.3} ${y-t*.3}z" fill="#fff" stroke="#3bc9db" stroke-width="1"/>`;
+  const eclats=couleur==='diamant'?eclat(12,30,7)+eclat(68,44,6)+eclat(64,90,5)+eclat(14,84,4.5):'';
+  return `<svg viewBox="0 0 80 130" aria-hidden="true">${halo}${objet}${eclats}${rocher}</svg>`;
 }
 // Le bloc de la carte « bonjour » : dessin, couleur en toutes lettres, et un conseil encourageant.
 function carteEpee(){
