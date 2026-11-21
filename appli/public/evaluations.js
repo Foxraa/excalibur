@@ -43,6 +43,14 @@
     return [...autres,e].sort((a,b)=>String(a.date).localeCompare(String(b.date)));
   }
 
+  /* Les évaluations de toutes les leçons, pour « Mes notes » : la plus récente d'abord.
+     [{intitule, date, matiere, leconId, leconTitre, criteres}] */
+  function evaluationsLecons(lecons){
+    return (Array.isArray(lecons)?lecons:[]).flatMap(l=>(Array.isArray(l&&l.evaluations)?l.evaluations:[]).map(e=>
+      ({intitule:e.intitule||l.titre,date:e.date||l.date,matiere:l.matiere,leconId:l.id,leconTitre:l.titre,criteres:e.criteres||[]})))
+      .sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  }
+
   const texteCriteres=n=>(n&&n.criteres||[]).map(c=>`${c.nom} ${String(c.valeur).replace('.',',')}`).join(' · ');
 
   global.normNote=normNote;
@@ -50,4 +58,5 @@
   global.texteCriteres=texteCriteres;
   global.preuvesLecon=preuvesLecon;
   global.ajouterEvaluation=ajouterEvaluation;
+  global.evaluationsLecons=evaluationsLecons;
 })(globalThis);

@@ -2846,9 +2846,9 @@ function vApercu(){
       ${l.pointsFaibles.length?`<div class="note-box"><strong>Ce qu'on va retravailler ensemble :</strong><ul>${l.pointsFaibles.map(x=>`<li>${rich(x)}</li>`).join('')}</ul><p class="small muted">Les quiz de cette leçon insisteront sur ces points.</p></div>`:''}
       ${(l.corrections||[]).filter(Boolean).length?`<div class="note-box"><strong>J'ai repéré quelque chose à corriger :</strong><ul>${l.corrections.filter(Boolean).map(x=>`<li>${rich(x)}</li>`).join('')}</ul></div>`:''}
     </section>`}).join('')}
-    ${NN.map((n,k)=>n.criteres.length?`<section class="card stack"><label class="row" style="font-weight:700"><input type="checkbox" class="chk" name="kn${k}" checked> Garder les résultats pour le suivi du programme</label>
+    ${NN.map((n,k)=>n.criteres.length?`<section class="card stack"><label class="row" style="font-weight:700"><input type="checkbox" class="chk" name="kn${k}" checked> Ajouter l'évaluation dans « Mes notes »</label>
       <div class="form-grid"><label class="f">Évaluation<input type="text" name="nIntitule${k}" value="${esc(n.intitule)}" required></label><label class="f">Date<input type="date" name="nDate${k}" value="${esc(n.date||(LL.length===1&&LL[0].date)||a.date)}"></label></div>
-      <p class="small">${esc(texteCriteres(n))}<br><span class="muted">Niveaux de 1 à 4 donnés par la maîtresse. Ils ne vont pas dans « Mes notes » : ils servent à suivre le programme.</span></p>
+      <p class="small">${esc(texteCriteres(n))}<br><span class="muted">Niveaux de 1 à 4 donnés par la maîtresse. Ils vont dans « Mes notes » et servent aussi à suivre le programme.</span></p>
     </section>`:`<section class="card stack"><label class="row" style="font-weight:700"><input type="checkbox" class="chk" name="kn${k}" checked> Ajouter la note dans « Mes notes »</label>
       <div class="form-grid"><label class="f">Intitulé<input type="text" name="nIntitule${k}" value="${esc(n.intitule)}" required></label><label class="f">Matière<select name="nMat${k}">${matOptions(n.matiere)}</select></label>
       <label class="f">Note<input type="number" name="nVal${k}" value="${esc(n.valeur)}" min="0" step="0.25" required></label><label class="f">Sur<input type="number" name="nSur${k}" value="${esc(n.sur)}" min="1" required></label><label class="f">Date<input type="date" name="nDate${k}" value="${esc(n.date||(LL.length===1&&LL[0].date)||a.date)}"></label></div>
@@ -2915,10 +2915,10 @@ function enregistrerRes(fd){
     if(dejaNote(d))return;put('devoirs',uid(),d);nd++;
     if(d.type==='Contrôle'&&fd.plan){nc++;planifierRevisions(d)}});
   const NN=r.notes.map((n,k)=>({n,k})).filter(({n,k})=>fd['kn'+k]&&!n.criteres.length);
-  // Les évaluations par critère vont sur leur leçon (rangée maintenant, ou déjà dans le cartable), pour le suivi seulement.
+  // Les évaluations par critère vont sur leur leçon (rangée maintenant, ou déjà dans le cartable) : « Mes notes » les lit là, et le suivi aussi. Pas d'étoiles.
   let nEv=0;r.notes.forEach((n,k)=>{if(!fd['kn'+k]||!n.criteres.length)return;
     const cand=[...lecs,...r.lecons.map(l=>l.deja&&S.lecons.get(l.deja.id)).filter(Boolean)];
-    const lec=cand.find(l=>l.matiere===n.matiere)||cand[0];if(!lec)return;
+    const lec=cand.find(l=>l.matiere===n.matiere)||cand[0]||all('lecons').filter(l=>l.matiere===n.matiere).sort((a,b)=>a.date<b.date?1:-1)[0];if(!lec)return;
     const cur=S.lecons.get(lec.id);put('lecons',lec.id,{...cur,evaluations:ajouterEvaluation(cur.evaluations,{intitule:fd['nIntitule'+k]||n.intitule,date:fd['nDate'+k]||a.date,criteres:n.criteres})});nEv++});
   for(const {k} of NN){const val=Number(fd['nVal'+k]),sur=Number(fd['nSur'+k])||20;
     if(isNaN(val)||val<0||val>sur){toast(`La note doit être entre 0 et ${sur}.`);return}}
@@ -2928,10 +2928,10 @@ function enregistrerRes(fd){
     put('notes',uid(),avecLien({intitule:fd['nIntitule'+k]||n.intitule,matiere:m,valeur:val,sur,date,commentaire:n.commentaire||'',createdAt:Date.now(),leconId:lec?lec.id:null},n.competences.length?n.competences:lec&&lec.competences));note++;
     const p=val/sur;gagne(ptsNote({valeur:val,sur,createdAt:Date.now()}),p>=.8?'Superbe note, bravo !':p>=.6?'Belle note !':"Merci de l'avoir rentrée. On va travailler ça ensemble.")});
   state.add={images:[],indice:'',date:TODAY(),busy:false,res:null,err:'',sujet:''};
-  const fait=[ids.length&&(ids.length>1?`${ids.length} leçons`:'la leçon'),nd&&`${nd} devoir${nd>1?'s':''}${nc?' (révisions planifiées)':''}`,note&&(note>1?`${note} notes`:'la note'),nEv&&(nEv>1?`${nEv} évaluations pour le suivi`:"l'évaluation pour le suivi")].filter(Boolean);
+  const fait=[ids.length&&(ids.length>1?`${ids.length} leçons`:'la leçon'),nd&&`${nd} devoir${nd>1?'s':''}${nc?' (révisions planifiées)':''}`,note&&(note>1?`${note} notes`:'la note'),nEv&&(nEv>1?`${nEv} évaluations dans « Mes notes »`:"l'évaluation dans « Mes notes »")].filter(Boolean);
   if(nMaj&&fait.length<=1&&ids.length<=1)toast('Fiche mise à jour dans ton cartable.');
   else if(fait.length>1||ids.length>1||(!ids.length&&!note))toast(fait.length?`Rangé : ${fait.join(', ')}.`:'Rien de coché, rien de rangé.');
-  if(ids.length)go('lecon',ids[0]);else if(nd)go('devoirs');else if(note)go('notes');else render();
+  if(ids.length)go('lecon',ids[0]);else if(nd)go('devoirs');else if(note||nEv)go('notes');else render();
   window.scrollTo({top:0});
 }
 // L'empreinte du fichier reconnaît une photo déjà rangée, même prise un autre jour sur un autre écran.
@@ -3159,6 +3159,11 @@ function vDevoirs(){
 
 /* ---- Notes ---- */
 function itemNote(n){const p=n.valeur/n.sur;return `<div class="item"><div class="grow"><div class="t">${esc(n.intitule)}</div><div class="small muted">${mchip(n.matiere)} ${esc(shortDate(n.date))}${n.commentaire?' · '+esc(n.commentaire):''}</div>${(n.criteres||[]).length?`<div class="small">${esc(texteCriteres(n))}</div>`:''}${chipsLiens(n)}</div><b style="color:${p>=.8?'var(--ok)':p>=.5?'var(--ink)':'var(--bad)'};font-variant-numeric:tabular-nums">${fmtN(n.valeur)}/${n.sur}</b>${state.confirm===n.id?`<button class="btn danger small" data-act="del-note" data-id="${n.id}">Supprimer</button>`:`<button class="btn ghost small" data-act="ask-del" data-id="${n.id}" aria-label="Supprimer">×</button>`}</div>`}
+// Une évaluation par compétence : chaque critère avec son niveau de 1 à 4, sans note sur 20 ni étoiles.
+const couleurNiveau=p=>p>=.75?'var(--ok)':p>=.5?'var(--ink)':p>=.4?'var(--warn)':'var(--bad)';
+function itemEvaluation(e){return `<div class="item"><div class="grow"><div class="t">${esc(e.intitule)}</div><div class="small muted">${mchip(e.matiere)} ${esc(shortDate(e.date))}</div>
+  ${e.criteres.length?`<div class="row small" style="gap:6px;margin-top:4px">${e.criteres.map(c=>`<span class="pill">${esc(c.nom)} <b style="color:${couleurNiveau(c.valeur/(c.sur||4))};font-variant-numeric:tabular-nums">${fmtN(c.valeur)}/${c.sur||4}</b></span>`).join('')}</div>`:''}
+  <div class="links"><button class="lchip" data-act="lecon" data-id="${esc(e.leconId)}">${esc(e.leconTitre)}</button></div></div></div>`}
 function chartNotes(ns){
   const s=ns.slice().sort((a,b)=>a.date<b.date?-1:1);if(s.length<2)return '';
   const W=640,H=220,L=34,R=14,T=12,B=30;const x=i=>L+(W-L-R)*(s.length===1?.5:i/(s.length-1));const y=v=>T+(H-T-B)*(1-v/20);
@@ -3194,6 +3199,8 @@ function vMondes(){
 function vNotes(){
   const ns=all('notes').sort((a,b)=>a.date<b.date?1:-1);const moy=moyenne(ns);
   const par=MATIERES.map(m=>({m,ns:ns.filter(n=>n.matiere===m.id)})).filter(o=>o.ns.length);
+  const evs=evaluationsLecons(all('lecons'));
+  const secEv=evs.length?`<section class="card stack"><h3>Mes évaluations par compétence</h3><p class="small muted">Niveaux de 1 à 4 donnés par la maîtresse : 4 = très bien acquis, 1 = pas encore acquis.</p>${evs.map(itemEvaluation).join('')}</section>`:'';
   return `<h2>Mes notes</h2>
   <section class="card"><h3>Ajouter une note</h3><form class="form-grid" data-form="note">
     <label class="f">Évaluation<input type="text" id="nt-int" name="intitule" placeholder="ex : dictée n°3" required></label>
@@ -3206,7 +3213,7 @@ function vNotes(){
     <p class="small muted" style="margin-top:8px">Si l'évaluation utilise des couleurs ou des lettres (acquis, en cours…), choisis par exemple « sur 4 » : 4 = très bien acquis, 1 = pas encore acquis.</p></section>
   ${ns.length?`<div class="cols"><section class="card"><div class="sec-title"><h3>Ma progression</h3>${moy!==null?`<span class="pill">Moyenne générale ${fmtN(moy)}/20</span>`:''}</div>${chartNotes(ns)||'<p class="muted small">Le graphique apparaît à partir de 2 notes.</p>'}</section>
   <section class="card"><h3>Par matière</h3><div class="tablewrap"><table class="t"><tr><th>Matière</th><th>Notes</th><th>Moyenne /20</th></tr>${par.map(o=>`<tr><td>${mchip(o.m.id)}</td><td>${o.ns.length}</td><td><b>${fmtN(moyenne(o.ns))}</b></td></tr>`).join('')}</table></div></section></div>
-  <section class="card stack"><h3>Toutes mes notes</h3>${ns.map(itemNote).join('')}</section>`:`<div class="empty">Aucune note pour l'instant. Rentre ta prochaine évaluation : tu gagnes des étoiles à chaque fois, même pour une note difficile.</div>`}`;
+  <section class="card stack"><h3>Toutes mes notes</h3>${ns.map(itemNote).join('')}</section>${secEv}`:secEv||`<div class="empty">Aucune note pour l'instant. Rentre ta prochaine évaluation : tu gagnes des étoiles à chaque fois, même pour une note difficile.</div>`}`;
 }
 
 /* ---- Récompenses ---- */

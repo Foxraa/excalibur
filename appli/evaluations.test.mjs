@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import "./public/evaluations.js";
 
-const { normNote, preuvesNote, texteCriteres, preuvesLecon, ajouterEvaluation } = globalThis;
+const { normNote, preuvesNote, texteCriteres, preuvesLecon, ajouterEvaluation, evaluationsLecons } = globalThis;
 
 test("une note chiffrée reste telle quelle", () => {
   const n = normNote({ intitule: "Fractions", valeur: "15", sur: 20, date: "2026-11-02" });
@@ -52,4 +52,15 @@ test("une évaluation rangée deux fois n'est gardée qu'une fois, dans l'ordre 
   const l = ajouterEvaluation(ajouterEvaluation([a], b), { ...a, criteres: [{ nom: "GN", valeur: 3 }] });
   assert.deepEqual(l.map(e => e.intitule), ["Bilan n°1", "Bilan n°2"]);
   assert.equal(l[1].criteres.length, 1);
+});
+
+test("« Mes notes » liste les évaluations de toutes les leçons, la plus récente d'abord", () => {
+  const L = [
+    { id: "a", titre: "Dictées bilan", matiere: "francais", date: "2026-09-07", evaluations: [{ intitule: "Bilan n°1", date: "2026-09-11", criteres: [{ nom: "GN", valeur: 2, sur: 4 }] }] },
+    { id: "b", titre: "Anglais", matiere: "anglais", date: "2026-10-01", evaluations: [{ intitule: "Colours", date: "2026-10-05", criteres: [] }] },
+    { id: "c", titre: "Sans évaluation" }];
+  const e = evaluationsLecons(L);
+  assert.deepEqual(e.map(x => [x.intitule, x.matiere, x.leconId]), [["Colours", "anglais", "b"], ["Bilan n°1", "francais", "a"]]);
+  assert.equal(e[1].criteres[0].valeur, 2);
+  assert.deepEqual(evaluationsLecons(undefined), []);
 });
