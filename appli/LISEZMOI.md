@@ -49,18 +49,26 @@ Ollama sur un autre ordinateur de la maison n'est plus proposé, ni dans l'espac
 - **Devoirs** : « Scanner mon agenda » relève les devoirs sur une photo de l'agenda, et on vérifie la liste avant de l'ajouter. Pour un contrôle, les révisions J-3, J-2 et J-1 se planifient toutes seules.
 - **Mon trésor** :
   - *Mes étoiles* : les récompenses et les badges ;
-  - *Mes épées* : une épée par jour travaillé, avec un commentaire sur la tendance ;
+  - *Mes épées* : une épée par jour travaillé, avec un commentaire sur la tendance (l'objet suit le monde : poissons, boucliers, baguettes…) ;
   - *Mes notes* ;
-  - *Espace parents* (avec un code) : valider les récompenses, choisir l'habillage du cartable, et le **programme officiel de CM1** avec ce qui est su, en bonne voie ou à retravailler.
+  - *Mon monde* : l'enfant choisit seul son habillage, et le clair ou le sombre ;
+  - *Espace parents* (avec un code) : valider les récompenses, et le **programme officiel de CM1** avec ce qui est su, en bonne voie ou à retravailler.
 
 ## Les habillages
 
-Dans l'espace parents, « Habillage du cartable » propose quatre skins :
+Dans « Mon trésor › Mon monde », l'enfant choisit parmi onze mondes (dans l'ordre où ils s'ouvrent) :
 
 - **Excalibur · chevaliers** (par défaut) : couronne, bouclier et épée, niveaux de Page à Légende de Camelot ;
-- **Manga · héros** : planche de BD (trame de points, traits noirs épais, bulles), torii et shuriken, hibou au bandeau et au katana, niveaux de Débutant à Légende du dojo ;
+- **Pêche à la ligne · rivière** : rivière le jour, lac sous la lune le soir, vaguelettes sous l'en-tête, hibou en bob vert avec sa canne à pêche, un poisson comme objet du jour, niveaux de Têtard de la mare à Légende de la grande rivière ;
+- **Mythologie · Olympe** : marbre et soleil le jour, ciel étoilé sur la mer Égée le soir, frise grecque sous l'en-tête, temple en logo, hibou couronné de laurier avec toge et lance, un bouclier rond comme objet du jour, niveaux de Petit berger d'Ithaque à Légende de l'Olympe (Cyclope, Sirènes, Odyssée…) ;
+- **Batman & Joker · Gotham** : la ville la nuit, chauve-souris devant les titres, hibou masqué à la cape, un batarang comme objet du jour, niveaux de Petite chauve-souris à Légende de Gotham ;
+- **Pokémon · dresseur** : herbe tachetée, bande rouge et blanche sous l'en-tête, une capsule comme objet du jour, niveaux d'Œuf mystère à Légende des créatures ;
 - **Fée · magie** : pastels et étincelles, baguette étoilée, hibou couronné de fleurs avec des ailes, niveaux de Petite graine à Légende enchantée ;
-- **Préhisto · dinosaures** : sable et dalles de pierre, petit dinosaure, hibou des cavernes avec sa massue, niveaux d'Œuf de dino à Légende de la préhistoire. L'IA rappelle si besoin que les humains n'ont pas connu les dinosaures.
+- **Préhisto · dinosaures** : sable et dalles de pierre, petit dinosaure, hibou des cavernes avec sa massue, niveaux d'Œuf de dino à Légende de la préhistoire. L'IA rappelle si besoin que les humains n'ont pas connu les dinosaures ;
+- **Galaxie · sabres laser** : fond semé d'étoiles, rayon laser sous l'en-tête, un sabre laser comme objet du jour, niveaux de Poussière d'étoile à Légende de la galaxie ;
+- **Manga · héros** : planche de BD (trame de points, traits noirs épais, bulles), torii et shuriken, hibou au bandeau et au katana, niveaux de Débutant à Légende du dojo ;
+- **Mario & Luigi · royaume champignon** : ciel semé de pièces, rangée de briques sous l'en-tête, blocs « ? », un champignon comme objet du jour, niveaux de Petite pièce à Légende du royaume champignon ;
+- **Harry Potter · sorciers** : parchemin le jour, nuit du château le soir, rayures d'écharpe sous l'en-tête, une écharpe comme objet du jour, niveaux de Petit curieux à Légende de l'école de magie.
 
 Le skin change les couleurs et les formes, le logo et l'icône de l'onglet, les hiboux, le nom des niveaux et des badges, les encouragements et le ton de l'IA. Les étoiles, les niveaux atteints et les données restent les mêmes. Il y a 50 niveaux dans chaque skin : le premier coûte 150 étoiles, chaque suivant 40 de plus (54 390 étoiles au total pour le niveau 50). Atteindre le niveau N rapporte N étoiles, qui comptent pour les récompenses mais pas pour monter de niveau. Tous les 10 niveaux, l'enfant choisit une récompense offerte, que les parents valident comme les autres ; si elle est refusée, il peut en choisir une autre. Les couleurs des onglets ne changent pas, pour que l'enfant se repère toujours.
 
