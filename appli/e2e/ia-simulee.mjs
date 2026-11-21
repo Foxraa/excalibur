@@ -11,6 +11,16 @@ function reponseIA(prompt) {
       explication: "On compte dans l'ordre : chaque nombre vient avant le suivant.", indice: "Compte dans l'ordre.", difficulte: 1 }] };
   }
   if (prompt.includes('"liens"')) return { liens: [] };
+  // Lecture d'une photo : une dictée bilan notée par compétence, de 1 à 4.
+  if (prompt.includes('Étape 1. Dans "genre"')) return {
+    lisible: true, genre: "evaluation", description: "Ta dictée bilan n°8, corrigée par la maîtresse.",
+    lecons: [{ photos: [1], date: "2026-11-16", titre: "Dictée bilan n°8 : les accords", matiere: "francais", resume: "Les accords dans la phrase.",
+      cours: { sections: [{ titre: "Accorder", contenu: "Le verbe s'accorde avec son sujet." }] }, exercices: [], pointsFaibles: [] }],
+    devoirs: [], infos: [],
+    notes: [{ intitule: "Dictée bilan n°8", matiere: "francais", date: "2026-11-16", criteres: [
+      { nom: "Accord dans le GN", valeur: 4, competences: ["francais-7-4"] }, { nom: "Accord sujet-verbe", valeur: 4, competences: ["francais-7-6"] },
+      { nom: "Homophones", valeur: 3, competences: [] }, { nom: "Lexique", valeur: 1, competences: ["francais-4-6"] }], commentaire: "", competences: [] }],
+  };
   if (prompt.includes('"correct"')) return { correct: true, commentaire: "Bien vu." };
   inconnus.push(prompt.slice(0, 160));
   return {};

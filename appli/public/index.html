@@ -1352,6 +1352,7 @@ ${prenom()} dit que c'est du ${longDate(dateSeance||t)}, mais une feuille peut �
 A) "lecons" : une entrée par leçon, exercices ou évaluation. Liste vide sinon.
 - Les photos peuvent montrer plusieurs leçons différentes (par exemple une leçon de fractions et une leçon de conjugaison) : fais alors une entrée par notion, sans les mélanger. Les pages d'une même leçon, ou une leçon et ses exercices sur la même notion, vont dans une seule entrée.
 - "photos" : les numéros des photos (1 pour la première) où se trouve cette leçon.
+- "suite" : true si la feuille continue une leçon commencée sur une page qui n'est pas parmi ces photos (pas de titre en haut, mention « suite », numéros de parties ou d'exercices qui ne commencent pas à 1, phrase coupée au début). Mets alors dans "titre" le titre de la leçon s'il est écrit, sinon la notion. Si le début est sur une des photos, mets tout dans la même entrée et "suite": false. Sinon false.
 - "date" : la date écrite sur la feuille (en haut, « Date : … », date de la dictée), au format AAAA-MM-JJ. Une date sans année est dans l'année scolaire ci-dessus. null si aucune date n'est écrite.
 - "transcription" : recopie le texte lu sur la feuille, réponses ${deP()} comprises. Jamais un renvoi comme « voir la photo ».
 - Lis attentivement tout ce qui est écrit, même à la main. Identifie la matière et la notion travaillée.
@@ -1373,6 +1374,7 @@ B) "devoirs" : tout ce qui est à faire pour un jour précis (agenda, cahier de 
 C) "notes" : une entrée par évaluation corrigée (une dictée bilan compte). Liste vide s'il n'y en a pas.
 - Note chiffrée (ex. 15/20, 8/10) : "valeur" et "sur", et "criteres": [].
 - Évaluation notée par compétence ou par critère, avec un niveau à côté de chacun (souvent de 1 à 4, ex. « accord GN : 2 », « lexique : 1 ») : une ligne par critère dans "criteres", avec son "nom" court, sa "valeur" sur 4 et ses objectifs du programme. Des lettres ou des couleurs se convertissent : A ou vert = 4, B = 3, EA, ECA ou orange = 2, NA ou rouge = 1. Si un niveau est barré et remplacé, garde le dernier.
+- Fiche nationale « Évaluation Repères » (graphique en étoile, sans chiffres) : une ligne par compétence du graphique. La "valeur" vient de la place du point : sur le cercle extérieur (+++) = 4, sur le cercle du milieu (++) = 3, sur le cercle intérieur (+) = 2, plus près du centre = 1. Intitulé « Évaluation Repères CM1 · » suivi de la matière ; "date" : le 15 du mois écrit sur la fiche.
 - "date" : la date écrite sur la feuille (AAAA-MM-JJ), sinon null.
 - Pas de note ni de niveau visible : pas d'entrée.
 
@@ -1393,7 +1395,7 @@ Réponds uniquement avec un objet JSON de cette forme :
 "lisible": true,
 "genre": "lecon | exercice | evaluation | agenda | autre",
 "description": "en 1 ou 2 phrases adressées à ${prenom()}, ce que tu as trouvé sur les photos",
-"lecons": [${LECON_SCHEMA.replace(/^\{\n/,'{\n "photos": [1],\n "date": "AAAA-MM-JJ ou null",\n')}],
+"lecons": [${LECON_SCHEMA.replace(/^\{\n/,'{\n "photos": [1],\n "suite": false,\n "date": "AAAA-MM-JJ ou null",\n')}],
 "devoirs": [{"titre": "...", "detail": "...", "matiere": "un des identifiants: ${MAT_LIST}", "type": "${TYPES_DV.join('" ou "')}", "pour": "AAAA-MM-JJ", "certain": true, "competences": ["identifiant"]}],
 "notes": [{"intitule": "ex : Dictée bilan n°3", "matiere": "un des identifiants", "date": "AAAA-MM-JJ ou null", "valeur": 15, "sur": 20, "criteres": [{"nom": "ex : Accord dans le GN", "valeur": 2, "competences": ["identifiant"]}], "commentaire": "l'appréciation de la maîtresse, ou \\"\\"", "competences": ["identifiants des objectifs évalués, 1 à 4"]}],
 "infos": ["..."]
@@ -1405,7 +1407,7 @@ function normRes(r){
   if(!r||typeof r!=='object')throw {code:'invalid_json'};
   const mat=m=>MATIERES.some(x=>x.id===m)?m:'francais';
   // "lecons" (liste) ; "lecon" seul reste accepté (cours depuis un sujet, ancienne forme de réponse).
-  const lecons=(Array.isArray(r.lecons)?r.lecons:[r.lecon]).filter(l=>l&&typeof l==='object'&&(l.titre||l.cours)).map(l=>({...l,matiere:mat(l.matiere),photos:(Array.isArray(l.photos)?l.photos:[]).map(Number).filter(n=>Number.isInteger(n)&&n>0),date:/^\d{4}-\d{2}-\d{2}$/.test(l.date||'')&&l.date<=TODAY()?l.date:null,exercices:(Array.isArray(l.exercices)?l.exercices:[]).filter(x=>x&&x.enonce),pointsFaibles:(Array.isArray(l.pointsFaibles)?l.pointsFaibles:[]).filter(Boolean).map(String)}));
+  const lecons=(Array.isArray(r.lecons)?r.lecons:[r.lecon]).filter(l=>l&&typeof l==='object'&&(l.titre||l.cours)).map(l=>({...l,matiere:mat(l.matiere),photos:(Array.isArray(l.photos)?l.photos:[]).map(Number).filter(n=>Number.isInteger(n)&&n>0),suite:l.suite===true,date:/^\d{4}-\d{2}-\d{2}$/.test(l.date||'')&&l.date<=TODAY()?l.date:null,exercices:(Array.isArray(l.exercices)?l.exercices:[]).filter(x=>x&&x.enonce),pointsFaibles:(Array.isArray(l.pointsFaibles)?l.pointsFaibles:[]).filter(Boolean).map(String)}));
   const lecon=lecons[0]||null;
   const devoirs=(Array.isArray(r.devoirs)?r.devoirs:[]).filter(d=>d&&d.titre).map(d=>{const ok=/^\d{4}-\d{2}-\d{2}$/.test(d.pour||'');return {titre:String(d.titre),detail:d.detail?String(d.detail):'',matiere:mat(d.matiere),type:TYPES_DV.includes(d.type)?d.type:'Devoir',pour:ok?d.pour:addDays(TODAY(),1),certain:ok&&d.certain!==false,competences:compValides(d.competences)}});
   // "notes" (liste) ; "note" seule reste acceptée. Des niveaux par critère deviennent une note sur 4 (evaluations.js).
@@ -2863,10 +2865,10 @@ function vApercu(){
   </section>
   ${rien?'':`<form class="stack" data-form="save-res">
     ${LL.map((l,j)=>{const ex=l.exercices,nJ=ex.filter(x=>x.juste===true).length;
-      return `<section class="card stack">${l.deja?`<input type="hidden" name="kl${j}" value="on"><h3>${plus?`Leçon ${j+1} sur ${LL.length}`:'La fiche'}</h3>`:`<label class="row" style="font-weight:700"><input type="checkbox" class="chk" name="kl${j}" checked> ${plus?`Ranger la leçon ${j+1} sur ${LL.length}`:r.genre==='lecon'?'Ranger la leçon':'Ranger la leçon de cette notion'} (+5 étoiles)</label>`}
+      return `<section class="card stack">${l.deja||(l.debut&&l.debut.id)?`<input type="hidden" name="kl${j}" value="on"><h3>${plus?`Leçon ${j+1} sur ${LL.length}`:'La fiche'}</h3>`:`<label class="row" style="font-weight:700"><input type="checkbox" class="chk" name="kl${j}" checked> ${plus?`Ranger la leçon ${j+1} sur ${LL.length}`:r.genre==='lecon'?'Ranger la leçon':'Ranger la leçon de cette notion'} (+5 étoiles)</label>`}
       <div class="form-grid"><label class="f">Titre<input type="text" name="lTitre${j}" value="${esc(l.titre||'')}" required></label><label class="f">Matière<select name="lMat${j}">${matOptions(l.matiere)}</select></label><label class="f">Date<input type="date" name="lDate${j}" value="${esc(l.date||a.date)}"></label></div>
       ${l.resume?`<p><strong>En bref :</strong> ${rich(l.resume)}</p>`:''}
-      ${vDejaRangee(l,j)}${vEtatFiche(l.fiche)}
+      ${vDejaRangee(l,j)}${vSuite(l,j)}${vEtatFiche(l.fiche)}
       ${ex.length?`<div><h3>Tes exercices : ${nJ} juste${nJ>1?'s':''} sur ${ex.length}</h3>${lignesExercices(ex)}</div>`:''}
       ${l.pointsFaibles.length?`<div class="note-box"><strong>Ce qu'on va retravailler ensemble :</strong><ul>${l.pointsFaibles.map(x=>`<li>${rich(x)}</li>`).join('')}</ul><p class="small muted">Les quiz de cette leçon insisteront sur ces points.</p></div>`:''}
       ${(l.corrections||[]).filter(Boolean).length?`<div class="note-box"><strong>J'ai repéré quelque chose à corriger :</strong><ul>${l.corrections.filter(Boolean).map(x=>`<li>${rich(x)}</li>`).join('')}</ul></div>`:''}
@@ -2900,7 +2902,9 @@ function comparerAuCartable(r,images){
   r.lecons.forEach(l=>{
     const im=r.lecons.length>1&&l.photos.length?l.photos.map(k=>images[k-1]).filter(Boolean):images;
     l.empreintes=empreintesDe(im);l.fiche=etatFiche(l.exercices);
-    const d=dejaRangee(l,l.empreintes,all('lecons'));
+    // Une page de suite porte souvent le même titre que son début : ce n'est pas un doublon. Seuls la même photo ou le même texte le sont.
+    const d=dejaRangee(l.suite?{...l,titre:''}:l,l.empreintes,all('lecons'));
+    if(l.suite&&!d){const deb=trouverDebut({...l,date:l.date||state.add.date},all('lecons'));l.debut=deb?{id:deb.id,titre:deb.titre,date:deb.date}:{manque:true}}
     if(d){const avant=etatFiche(d.lecon.exercices);
       // Mettre à jour seulement si la nouvelle photo apporte des réponses en plus.
       l.deja={id:d.lecon.id,titre:d.lecon.titre,date:d.lecon.date,par:d.par,avant,plus:!!l.fiche&&l.fiche.faites>(avant?avant.faites:0)}}
@@ -2916,6 +2920,17 @@ function vDejaRangee(l,j){const d=l.deja;if(!d)return '';
   const opt=(v,t,on)=>`<label class="row"><input type="radio" name="act${j}" value="${v}" ${on?'checked':''}> ${t}</label>`;
   return `<div class="note-box stack" style="gap:6px"><strong>Déjà dans ton cartable</strong><p>${quoi}${av}${d.plus?' Maintenant tu en as écrit plus : je peux mettre la fiche à jour.':''}</p>
     ${opt('maj','Mettre à jour la fiche déjà rangée',d.plus)}${opt('non','Ne pas la ranger une deuxième fois',!d.plus)}${opt('nouvelle','La ranger quand même comme une nouvelle leçon',false)}</div>`}
+// Une page qui continue une leçon : son début est-il déjà rangé ?
+function vSuite(l,j){const d=l.debut;if(!d)return '';
+  if(d.manque)return `<div class="note-box stack" style="gap:6px"><strong>C'est la suite d'une leçon</strong><p>Je ne trouve pas le début de cette leçon dans ton cartable. Prends aussi en photo la page d'avant et mets les deux photos ensemble : je rangerai la leçon en entier.</p></div>`;
+  const opt=(v,t,on)=>`<label class="row"><input type="radio" name="act${j}" value="${v}" ${on?'checked':''}> ${t}</label>`;
+  return `<div class="note-box stack" style="gap:6px"><strong>C'est la suite d'une leçon déjà rangée</strong><p>Le début est déjà dans ton cartable : « ${esc(d.titre)} », rangée le ${esc(longDate(d.date))}. Je peux ajouter cette page à la fin, pour ne pas avoir la leçon en double.</p>
+    ${opt('suite',"L'ajouter à la fin de cette leçon",true)}${opt('nouvelle','La ranger comme une nouvelle leçon',false)}${opt('non','Ne pas la ranger',false)}</div>`}
+// La page de suite rejoint sa leçon : le cours et les quiz déjà faits restent.
+function ajouterSuite(id,l,thumbs){const v=S.lecons.get(id);if(!v)return null;
+  const uniq=a=>[...new Set(a.filter(Boolean))];
+  put('lecons',id,{...fusionnerSuite(v,l),thumbs:uniq([...(v.thumbs||[]),...thumbs]),empreintes:uniq([...(v.empreintes||[]),...(l.empreintes||[])]),majLe:Date.now()});
+  return id}
 // Les nouvelles réponses remplacent les anciennes ; le cours et les quiz déjà faits restent.
 function majLecon(id,l,thumbs){const v=S.lecons.get(id);if(!v)return null;
   const uniq=a=>[...new Set(a.filter(Boolean))];
@@ -2926,11 +2941,12 @@ function majLecon(id,l,thumbs){const v=S.lecons.get(id);if(!v)return null;
 function enregistrerRes(fd){
   const a=state.add,r=a.res;let nd=0,nc=0,note=0;
   // Avec plusieurs leçons, chacune ne garde que les miniatures de ses propres photos.
-  let nMaj=0;
+  let nMaj=0,nSuite=0;
   const ids=r.lecons.flatMap((l,j)=>{if(!fd['kl'+j])return [];
     const im=r.lecons.length>1&&l.photos.length?l.photos.map(k=>a.images[k-1]).filter(Boolean):a.images,thumbs=im.map(i=>i.thumb).filter(Boolean);
-    const act=l.deja?fd['act'+j]||'non':'nouvelle';
+    const act=l.deja?fd['act'+j]||'non':l.debut&&l.debut.id?fd['act'+j]||'suite':'nouvelle';
     if(act==='non')return [];
+    if(act==='suite'){const id=ajouterSuite(l.debut.id,l,thumbs);if(id){nSuite++;return [id]}}
     if(act==='maj'){const id=majLecon(l.deja.id,l,thumbs);if(id){nMaj++;return [id]}}
     return [nouvelleLecon(l,{titre:fd['lTitre'+j],matiere:fd['lMat'+j],date:fd['lDate'+j]||a.date,genre:r.genre,thumbs,empreintes:l.empreintes})]});
   const lecs=ids.map(id=>S.lecons.get(id)).filter(Boolean);
@@ -2942,10 +2958,14 @@ function enregistrerRes(fd){
   const NN=r.notes.map((n,k)=>({n,k})).filter(({n,k})=>fd['kn'+k]&&!n.criteres.length);
   // Les évaluations par critère vont sur leur leçon (rangée maintenant, ou déjà dans le cartable) : « Mes notes » les lit là, et le suivi aussi. Elles rapportent des étoiles comme une note (bilan).
   let nEv=0;r.notes.forEach((n,k)=>{if(!fd['kn'+k]||!n.criteres.length)return;
+    const intitule=fd['nIntitule'+k]||n.intitule,date=fd['nDate'+k]||a.date;
+    // Déjà rangée (même intitulé, même date) : elle est remplacée sur sa leçon, sans annoncer d'étoiles en plus.
+    const deja=all('lecons').find(l=>(l.evaluations||[]).some(e=>e.intitule===intitule&&e.date===date));
     const cand=[...lecs,...r.lecons.map(l=>l.deja&&S.lecons.get(l.deja.id)).filter(Boolean)];
-    const lec=cand.find(l=>l.matiere===n.matiere)||cand[0]||all('lecons').filter(l=>l.matiere===n.matiere).sort((a,b)=>a.date<b.date?1:-1)[0];if(!lec)return;
-    const cur=S.lecons.get(lec.id);put('lecons',lec.id,{...cur,evaluations:ajouterEvaluation(cur.evaluations,{intitule:fd['nIntitule'+k]||n.intitule,date:fd['nDate'+k]||a.date,criteres:n.criteres,createdAt:Date.now()})});nEv++;
-    const p=n.valeur/n.sur;gagne(ptsNote({valeur:n.valeur,sur:n.sur,createdAt:Date.now()}),p>=.8?'Superbe évaluation, bravo !':p>=.6?'Belle évaluation !':"Merci de l'avoir rentrée. On va travailler ça ensemble.")});
+    const lec=deja||cand.find(l=>l.matiere===n.matiere)||cand[0]||all('lecons').filter(l=>l.matiere===n.matiere).sort((a,b)=>a.date<b.date?1:-1)[0];if(!lec)return;
+    const cur=S.lecons.get(lec.id);
+    put('lecons',lec.id,{...cur,evaluations:ajouterEvaluation(cur.evaluations,{intitule,date,criteres:n.criteres,createdAt:Date.now()})});nEv++;
+    if(deja)return;const p=n.valeur/n.sur;gagne(ptsNote({valeur:n.valeur,sur:n.sur,createdAt:Date.now()}),p>=.8?'Superbe évaluation, bravo !':p>=.6?'Belle évaluation !':"Merci de l'avoir rentrée. On va travailler ça ensemble.")});
   for(const {k} of NN){const val=Number(fd['nVal'+k]),sur=Number(fd['nSur'+k])||20;
     if(isNaN(val)||val<0||val>sur){toast(`La note doit être entre 0 et ${sur}.`);return}}
   NN.forEach(({n,k})=>{const val=Number(fd['nVal'+k]),sur=Number(fd['nSur'+k])||20,m=fd['nMat'+k]||n.matiere,date=fd['nDate'+k]||a.date;
@@ -2955,7 +2975,8 @@ function enregistrerRes(fd){
     const p=val/sur;gagne(ptsNote({valeur:val,sur,createdAt:Date.now()}),p>=.8?'Superbe note, bravo !':p>=.6?'Belle note !':"Merci de l'avoir rentrée. On va travailler ça ensemble.")});
   state.add={images:[],indice:'',date:TODAY(),busy:false,res:null,err:'',sujet:''};
   const fait=[ids.length&&(ids.length>1?`${ids.length} leçons`:'la leçon'),nd&&`${nd} devoir${nd>1?'s':''}${nc?' (révisions planifiées)':''}`,note&&(note>1?`${note} notes`:'la note'),nEv&&(nEv>1?`${nEv} évaluations dans « Mes notes »`:"l'évaluation dans « Mes notes »")].filter(Boolean);
-  if(nMaj&&fait.length<=1&&ids.length<=1)toast('Fiche mise à jour dans ton cartable.');
+  if(nSuite&&fait.length<=1&&ids.length<=1)toast('Page ajoutée à la fin de la leçon.');
+  else if(nMaj&&fait.length<=1&&ids.length<=1)toast('Fiche mise à jour dans ton cartable.');
   else if(fait.length>1||ids.length>1||(!ids.length&&!note))toast(fait.length?`Rangé : ${fait.join(', ')}.`:'Rien de coché, rien de rangé.');
   if(ids.length)go('lecon',ids[0]);else if(nd)go('devoirs');else if(note||nEv)go('notes');else render();
   window.scrollTo({top:0});

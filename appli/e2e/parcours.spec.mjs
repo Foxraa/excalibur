@@ -25,6 +25,7 @@ test("parcours d'un cartable neuf", async ({ page }) => {
 
     await expect(page.getByText("Étape 2 sur 5")).toBeVisible();
     await page.getByLabel("Prénom de l'enfant").fill("Léo");
+    await page.getByLabel("C'est…").selectOption("Un garçon");
     await page.getByRole("button", { name: "Continuer" }).click();
 
     await expect(page.getByText("Étape 3 sur 5")).toBeVisible();

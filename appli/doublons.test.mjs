@@ -53,3 +53,33 @@ test("une leçon sans exercices est reconnue par son titre", () => {
   assert.equal(dejaRangee({ matiere: "francais", titre: "Le passé composé avec être" }, [], [avant]).lecon, avant);
   assert.equal(dejaRangee({ matiere: "francais", titre: "Le passé composé avec avoir" }, [], [avant]), null);
 });
+
+const { trouverDebut, fusionnerSuite } = globalThis;
+
+test("la suite d'une leçon retrouve son début par le titre ou les notions", () => {
+  const debut = { id: "a", matiere: "maths", titre: "Les fractions décimales", notions: ["dixièmes", "centièmes"], date: "2026-11-18" };
+  const autres = [{ id: "b", matiere: "francais", titre: "Les fractions décimales", date: "2026-11-18" }, { id: "c", matiere: "maths", titre: "Les angles", date: "2026-11-20" }];
+  assert.equal(trouverDebut({ matiere: "maths", titre: "Fractions décimales (suite)", date: "2026-11-20" }, [debut, ...autres]), debut);
+  // Pas un début rangé après la page.
+  assert.equal(trouverDebut({ matiere: "maths", titre: "Fractions décimales", date: "2026-11-10" }, [debut]), null);
+});
+
+test("sans titre commun, le début est la dernière leçon de la matière des 3 jours d'avant", () => {
+  const vieille = { id: "a", matiere: "maths", titre: "Les angles", date: "2026-11-01" };
+  const recente = { id: "b", matiere: "maths", titre: "Le périmètre", date: "2026-11-19" };
+  assert.equal(trouverDebut({ matiere: "maths", titre: "Calculer une aire", date: "2026-11-20" }, [vieille, recente]), recente);
+  assert.equal(trouverDebut({ matiere: "maths", titre: "Calculer une aire", date: "2026-11-20" }, [vieille]), null);
+});
+
+test("la suite s'ajoute à la fin de la leçon sans rien perdre", () => {
+  const avant = { id: "a", titre: "Fractions", notions: ["dixièmes"], transcription: "Page 1", exercices: [ex("1) 3/10")], cours: { intro: "Début", sections: [{ titre: "Les dixièmes" }], aRetenir: ["1/10 = 0,1"] }, questions: [{ q: 1 }] };
+  const page = { notions: ["dixièmes", "centièmes"], transcription: "Page 2", exercices: [ex("2) 5/100")], cours: { intro: "Autre", sections: [{ titre: "Les dixièmes" }, { titre: "Les centièmes" }], aRetenir: ["1/100 = 0,01"] } };
+  const f = fusionnerSuite(avant, page);
+  assert.match(f.transcription, /^Page 1[\s\S]*Page 2$/);
+  assert.equal(f.exercices.length, 2);
+  assert.deepEqual(f.notions, ["dixièmes", "centièmes"]);
+  assert.equal(f.cours.intro, "Début");
+  assert.deepEqual(f.cours.sections.map(s => s.titre), ["Les dixièmes", "Les centièmes"]);
+  assert.deepEqual(f.cours.aRetenir, ["1/10 = 0,1", "1/100 = 0,01"]);
+  assert.deepEqual(f.questions, [{ q: 1 }]);
+});
