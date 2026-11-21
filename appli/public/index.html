@@ -1806,6 +1806,7 @@ function bilan(){
   all('devoirs').filter(d=>d.fait&&d.faitLe).forEach(d=>g.push({pts:ptsDevoir(d),date:d.faitLe,why:'Devoir fait : '+d.titre}));
   all('routine').forEach(r=>{const n=routineDu(r.id).filter(it=>r.items&&r.items[it.id]).length;const pts=ptsRoutine(r.id,n);if(pts)g.push({pts,date:r.id,why:n===routineDu(r.id).length?'Routine complète':'Routine du jour'})});
   all('notes').forEach(n=>{g.push({pts:ptsNote(n),date:n.date,why:'Note : '+n.intitule})});
+  evaluationsLecons(all('lecons')).filter(e=>e.criteres.length).forEach(e=>g.push({pts:ptsNote(e),date:e.date,why:'Évaluation : '+e.intitule}));
   all('lecons').filter(l=>!l.importe&&!l.special).forEach(l=>g.push({pts:ptsLecon(l),date:l.date,why:'Leçon ajoutée : '+l.titre}));
   plansVac().forEach(p=>{
     Object.keys(p.lu||{}).filter(d=>p.lu[d]).forEach(d=>g.push({pts:ptsVac('lu',d),date:d,why:'Lecture de vacances'}));
@@ -2915,11 +2916,12 @@ function enregistrerRes(fd){
     if(dejaNote(d))return;put('devoirs',uid(),d);nd++;
     if(d.type==='Contrôle'&&fd.plan){nc++;planifierRevisions(d)}});
   const NN=r.notes.map((n,k)=>({n,k})).filter(({n,k})=>fd['kn'+k]&&!n.criteres.length);
-  // Les évaluations par critère vont sur leur leçon (rangée maintenant, ou déjà dans le cartable) : « Mes notes » les lit là, et le suivi aussi. Pas d'étoiles.
+  // Les évaluations par critère vont sur leur leçon (rangée maintenant, ou déjà dans le cartable) : « Mes notes » les lit là, et le suivi aussi. Elles rapportent des étoiles comme une note (bilan).
   let nEv=0;r.notes.forEach((n,k)=>{if(!fd['kn'+k]||!n.criteres.length)return;
     const cand=[...lecs,...r.lecons.map(l=>l.deja&&S.lecons.get(l.deja.id)).filter(Boolean)];
     const lec=cand.find(l=>l.matiere===n.matiere)||cand[0]||all('lecons').filter(l=>l.matiere===n.matiere).sort((a,b)=>a.date<b.date?1:-1)[0];if(!lec)return;
-    const cur=S.lecons.get(lec.id);put('lecons',lec.id,{...cur,evaluations:ajouterEvaluation(cur.evaluations,{intitule:fd['nIntitule'+k]||n.intitule,date:fd['nDate'+k]||a.date,criteres:n.criteres})});nEv++});
+    const cur=S.lecons.get(lec.id);put('lecons',lec.id,{...cur,evaluations:ajouterEvaluation(cur.evaluations,{intitule:fd['nIntitule'+k]||n.intitule,date:fd['nDate'+k]||a.date,criteres:n.criteres,createdAt:Date.now()})});nEv++;
+    const p=n.valeur/n.sur;gagne(ptsNote({valeur:n.valeur,sur:n.sur,createdAt:Date.now()}),p>=.8?'Superbe évaluation, bravo !':p>=.6?'Belle évaluation !':"Merci de l'avoir rentrée. On va travailler ça ensemble.")});
   for(const {k} of NN){const val=Number(fd['nVal'+k]),sur=Number(fd['nSur'+k])||20;
     if(isNaN(val)||val<0||val>sur){toast(`La note doit être entre 0 et ${sur}.`);return}}
   NN.forEach(({n,k})=>{const val=Number(fd['nVal'+k]),sur=Number(fd['nSur'+k])||20,m=fd['nMat'+k]||n.matiere,date=fd['nDate'+k]||a.date;

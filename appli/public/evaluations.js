@@ -44,10 +44,12 @@
   }
 
   /* Les évaluations de toutes les leçons, pour « Mes notes » : la plus récente d'abord.
-     [{intitule, date, matiere, leconId, leconTitre, criteres}] */
+     [{intitule, date, createdAt, matiere, leconId, leconTitre, criteres, valeur, sur}] : valeur sur 4, la moyenne des niveaux,
+     sert aux étoiles comme une note. */
   function evaluationsLecons(lecons){
     return (Array.isArray(lecons)?lecons:[]).flatMap(l=>(Array.isArray(l&&l.evaluations)?l.evaluations:[]).map(e=>
-      ({intitule:e.intitule||l.titre,date:e.date||l.date,matiere:l.matiere,leconId:l.id,leconTitre:l.titre,criteres:e.criteres||[]})))
+      ({intitule:e.intitule||l.titre,date:e.date||l.date,createdAt:e.createdAt,matiere:l.matiere,leconId:l.id,leconTitre:l.titre,criteres:e.criteres||[],
+        valeur:(e.criteres||[]).length?e.criteres.reduce((s,c)=>s+4*c.valeur/(c.sur||4),0)/e.criteres.length:0,sur:4})))
       .sort((a,b)=>String(b.date).localeCompare(String(a.date)));
   }
 

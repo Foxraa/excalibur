@@ -62,5 +62,7 @@ test("« Mes notes » liste les évaluations de toutes les leçons, la plus réc
   const e = evaluationsLecons(L);
   assert.deepEqual(e.map(x => [x.intitule, x.matiere, x.leconId]), [["Colours", "anglais", "b"], ["Bilan n°1", "francais", "a"]]);
   assert.equal(e[1].criteres[0].valeur, 2);
+  assert.equal(e[1].valeur, 2);
+  assert.equal(e[1].sur, 4);
   assert.deepEqual(evaluationsLecons(undefined), []);
 });
