@@ -56,11 +56,12 @@ Ollama sur un autre ordinateur de la maison n'est plus proposé, ni dans l'espac
 
 ## Les habillages
 
-Dans « Mon trésor › Mon monde », l'enfant choisit parmi onze mondes (dans l'ordre où ils s'ouvrent) :
+Dans « Mon trésor › Mon monde », l'enfant choisit parmi douze mondes (dans l'ordre où ils s'ouvrent) :
 
 - **Excalibur · chevaliers** (par défaut) : couronne, bouclier et épée, niveaux de Page à Légende de Camelot ;
 - **Pêche à la ligne · rivière** : rivière le jour, lac sous la lune le soir, vaguelettes sous l'en-tête, hibou en bob vert avec sa canne à pêche, un poisson comme objet du jour, niveaux de Têtard de la mare à Légende de la grande rivière ;
 - **Mythologie · Olympe** : marbre et soleil le jour, ciel étoilé sur la mer Égée le soir, frise grecque sous l'en-tête, temple en logo, hibou couronné de laurier avec toge et lance, un bouclier rond comme objet du jour, niveaux de Petit berger d'Ithaque à Légende de l'Olympe (Cyclope, Sirènes, Odyssée…) ;
+- **OM · Vélodrome** : bleu ciel et blanc le jour, match de nuit sous les projecteurs le soir, rayures bleues et blanches sous l'en-tête, hibou supporter à l'écharpe rayée avec son ballon (il agite un drapeau en attendant), un ballon comme objet du jour, niveaux de Ramasseur de balles à Légende du Vélodrome. Le dessin est original : ni écusson ni joueur réel ;
 - **Batman & Joker · Gotham** : la ville la nuit, chauve-souris devant les titres, hibou masqué à la cape, un batarang comme objet du jour, niveaux de Petite chauve-souris à Légende de Gotham ;
 - **Pokémon · dresseur** : herbe tachetée, bande rouge et blanche sous l'en-tête, une capsule comme objet du jour, niveaux d'Œuf mystère à Légende des créatures ;
 - **Fée · magie** : pastels et étincelles, baguette étoilée, hibou couronné de fleurs avec des ailes, niveaux de Petite graine à Légende enchantée ;
@@ -72,7 +73,7 @@ Dans « Mon trésor › Mon monde », l'enfant choisit parmi onze mondes (dans l
 
 Le skin change les couleurs et les formes, le logo et l'icône de l'onglet, les hiboux, le nom des niveaux et des badges, les encouragements et le ton de l'IA. Les étoiles, les niveaux atteints et les données restent les mêmes. Il y a 50 niveaux dans chaque skin : le premier coûte 150 étoiles, chaque suivant 40 de plus (54 390 étoiles au total pour le niveau 50). Atteindre le niveau N rapporte N étoiles, qui comptent pour les récompenses mais pas pour monter de niveau. Tous les 10 niveaux, l'enfant choisit une récompense offerte, que les parents valident comme les autres ; si elle est refusée, il peut en choisir une autre. Les couleurs des onglets ne changent pas, pour que l'enfant se repère toujours.
 
-Les mondes s'ouvrent un par un avec les étoiles gagnées depuis le début (dépenser au trésor ne referme rien) : Excalibur d'emblée, puis Pêche à la ligne à 250 étoiles, Mythologie à 1 000 étoiles, Batman & Joker à 2 000 étoiles et un nouveau tous les 1 500 étoiles, de 3 000 (Pokémon) à 12 000 (Harry Potter). Au rythme de novembre 2026 (environ 420 étoiles par semaine), le dernier s'ouvre en six mois environ. Les seuils sont en haut de `public/mondes.js` (objet `SEUILS_MONDES`). Un monde pas encore ouvert apparaît avec un cadenas, et la page indique combien d'étoiles il reste avant le suivant. Le monde déjà choisi reste utilisable, même s'il n'est pas encore ouvert.
+Les mondes s'ouvrent un par un avec les étoiles gagnées depuis le début (dépenser au trésor ne referme rien) : Excalibur d'emblée, puis Pêche à la ligne à 250 étoiles, Mythologie à 1 000 étoiles, OM à 1 500 étoiles, Batman & Joker à 2 000 étoiles et un nouveau tous les 1 500 étoiles, de 3 000 (Pokémon) à 12 000 (Harry Potter). Au rythme de novembre 2026 (environ 420 étoiles par semaine), le dernier s'ouvre en six mois environ. Les seuils sont en haut de `public/mondes.js` (objet `SEUILS_MONDES`). Un monde pas encore ouvert apparaît avec un cadenas, et la page indique combien d'étoiles il reste avant le suivant. Le monde déjà choisi reste utilisable, même s'il n'est pas encore ouvert.
 
 Chaque habillage existe en clair et en sombre. Dans les réglages, « Couleurs » propose *Comme l'ordinateur* (par défaut, suit le mode clair ou sombre de Windows), *Clair* ou *Sombre*. Le choix vaut pour tous les habillages.
 
