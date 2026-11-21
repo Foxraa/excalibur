@@ -17,7 +17,9 @@ test("une évaluation scannée va dans « Mes notes »", async ({ page }) => {
   const evaluations = async () => Object.values((await (await page.request.get("/api/db")).json()).lecons || {}).flatMap(l => l.evaluations || []);
 
   await page.goto("/");
-  await test.step("un cartable neuf", async () => {
+  // Lancé avec le parcours, le cartable jetable est déjà ouvert : l'accueil n'est fait que s'il s'affiche.
+  await page.waitForSelector("text=/Étape 1 sur 5|Bonjour Léo/");
+  if (await page.getByText("Étape 1 sur 5").count()) await test.step("un cartable neuf", async () => {
     await page.getByLabel("Code parent").fill(CODE);
     await page.getByLabel("Le même code, encore une fois").fill(CODE);
     await page.getByRole("button", { name: "Créer le code" }).click();
@@ -66,7 +68,7 @@ test("une évaluation scannée va dans « Mes notes »", async ({ page }) => {
     const lecon = page.getByRole("checkbox", { name: /Ranger la leçon/ });
     if (await lecon.count()) await lecon.uncheck();
     await page.getByRole("button", { name: "Ranger dans mon cartable" }).click();
-    await expect(page.getByText(/l'évaluation dans « Mes notes »/)).toBeVisible();
+    await expect(page.getByText("Rangé : l'évaluation dans « Mes notes ».", { exact: true })).toBeVisible();
     expect(await evaluations()).toHaveLength(1);
     expect(await etoiles()).toBe(avant);
   });

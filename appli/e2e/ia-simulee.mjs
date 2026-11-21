@@ -11,6 +11,8 @@ function reponseIA(prompt) {
       explication: "On compte dans l'ordre : chaque nombre vient avant le suivant.", indice: "Compte dans l'ordre.", difficulte: 1 }] };
   }
   if (prompt.includes('"liens"')) return { liens: [] };
+  // Relecture d'une question avant de la montrer (questions.js) : elle est juste et claire.
+  if (prompt.startsWith("Tu relis une question de quiz")) return { raisonnement: "La question est juste.", exacte: true, autreJuste: "", reponsesFausses: [], comprehensible: true };
   // Lecture d'une photo : une dictée bilan notée par compétence, de 1 à 4.
   if (prompt.includes('Étape 1. Dans "genre"')) return {
     lisible: true, genre: "evaluation", description: "Ta dictée bilan n°8, corrigée par la maîtresse.",
