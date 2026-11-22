@@ -65,6 +65,9 @@ const MISTRAL_MODEL = process.env.MISTRAL_MODEL || "mistral-small-latest";
 const MISTRAL_MODEL_QUICK = process.env.MISTRAL_MODEL_QUICK || MISTRAL_MODEL;
 // Relecture critique des questions de quiz : un modèle plus fort que celui qui les écrit repère mieux ses erreurs.
 const MISTRAL_MODEL_JUGE = process.env.MISTRAL_MODEL_JUGE || "mistral-large-latest";
+// Mistral Large réfléchit avant de répondre : par défaut (« high »), ~1 800 jetons et 35 s par question relue.
+// En « low », ~400 jetons et 5 s, en réfléchissant toujours. Valeurs : low, medium, high.
+const MISTRAL_EFFORT_JUGE = process.env.MISTRAL_EFFORT_JUGE || "low";
 const iaPrete = ia => ia === "ollama" || (ia === "mistral" ? !!CLE_MISTRAL : !!client);
 // Lecture des photos : par l'IA du cartable (OCR=ia), ou d'abord par Mistral OCR (OCR=mistral, avec MISTRAL_API_KEY),
 // qui en recopie le texte ; l'IA reçoit alors ce texte au lieu des images.
@@ -295,7 +298,7 @@ async function sampleMistral({ prompt, images, max_tokens, tier }, send, signal)
     r = await fetch(MISTRAL + "chat/completions", {
       method: "POST",
       headers: { authorization: `Bearer ${CLE_MISTRAL}`, "content-type": "application/json", accept: "text/event-stream" },
-      body: JSON.stringify({ model, max_tokens, stream: true, messages: [{ role: "user", content }] }),
+      body: JSON.stringify({ model, max_tokens, stream: true, ...(tier === "juge" && /large/.test(model) ? { reasoning_effort: MISTRAL_EFFORT_JUGE } : {}), messages: [{ role: "user", content }] }),
       signal,
     });
   } catch (e) {
