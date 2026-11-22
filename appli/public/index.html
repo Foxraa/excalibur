@@ -1851,9 +1851,13 @@ function carteEtoileDuJour(){
    Règle 4, pour qu'il ne gagne pas en refaisant ce qu'il sait déjà : un quiz Facile ou un défi des tables de 2, 5 ou 10
    rapporte moitié moins, comme un quiz déjà réussi (80 % ou plus) dans la semaine ; réussi 2 fois ou plus : le quart.
    bonusJour marque le quiz de la leçon du jour, pour en proposer une autre ensuite. */
+// Pour les défis, q.n est la table travaillée, pas un nombre de questions.
+function quizCoupe(q){return !q.defi&&Number(q.n)>0&&q.total<Number(q.n)}
 function calculEtoiles(q){
-  const parfait=q.total>0&&q.score===q.total,d=[];
-  let pts=q.score+5;d.push(`${q.score} bonne${q.score>1?'s':''} réponse${q.score>1?'s':''} : +${q.score}`,`${q.defi?'Défi':'Quiz'} terminé : +5`);
+  // Quiz arrêté avant la fin (« Terminer ici » quand l'IA n'arrive plus à écrire de question) :
+  // seules les bonnes réponses comptent, sans le bonus de fin ni le doublement du sans-faute.
+  const coupe=quizCoupe(q),parfait=!coupe&&q.total>0&&q.score===q.total,d=[];
+  let pts=q.score+(coupe?0:5);d.push(`${q.score} bonne${q.score>1?'s':''} réponse${q.score>1?'s':''} : +${q.score}`,coupe?`Arrêté après ${q.total} question${q.total>1?'s':''} sur ${q.n} : pas de bonus de fin`:`${q.defi?'Défi':'Quiz'} terminé : +5`);
   if(parfait){pts*=2;d.push('Sans faute : étoiles doublées')}
   const bonus=q.defi&&q.type==='tables'?bonusTables(q.score,q.total):0;
   if(bonus){pts+=bonus;d.push(`Presque parfait : +${bonus}`)}
@@ -3142,7 +3146,7 @@ function finirQuiz(){
   const id=uid(),mv=nbMissions(),re=rangEpee();
   put('quiz',id,{leconIds:q.leconIds,duree:Math.round((q.ms||0)/1000),competences:q.competences||[],matiere:q.matiere,titre:q.titre,niveau:q.niveau,date:TODAY(),createdAt:Date.now(),questions:q.questions,reponses:q.rep.map(r=>({v:r.v,ok:r.ok})),score:q.score,total:q.total,etoiles:q.etoiles,detailEtoiles:q.detailEtoiles,...(ce.bonusJour?{bonusJour:true}:{}),pointuesOk:q.pointuesOk,termine:true,
     ...(Object.values(q.brouillons||{}).some(b=>b&&b.trim())?{brouillons:q.questions.map((_,i)=>(q.brouillons[i]||'').trim())}:{})});
-  gagne(q.etoiles,q.score===q.total?'Sans faute !':'');annonceMission(mv);annonceEpee(re);
+  gagne(q.etoiles,q.score===q.total&&!quizCoupe(q)?'Sans faute !':'');annonceMission(mv);annonceEpee(re);
 }
 
 /* ---- Devoirs ---- */
