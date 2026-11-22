@@ -655,3 +655,25 @@ test("une question qui recopie un exemple de la consigne est trop proche", () =>
   assert.ok(tropProche({ question: "Quel mot est mal écrit dans : Le chat à faim et il cherche sa gamelle sur le tapis ?", faute: "à" }, ex));
   assert.equal(tropProche({ question: "Quel mot est mal écrit dans : Le chevalier à perdu son épée dans la forêt ?", faute: "à" }, ex), null);
 });
+
+test("hors français, maths et anglais, deux questions ne font pas trouver le même mot", () => {
+  const { reponseDejaVue, reponseAttendue } = globalThis;
+  const avant = [
+    { type: "qcm", question: "Dans quel document du Moyen Âge trouve-t-on une illustration colorée dans un livre ancien ?", choix: ["Un vitrail", "Une enluminure dans un manuscrit"], bonne: 1 },
+    { type: "qcm", question: "Quelle image est faite de morceaux de verre ?", choix: ["Un vitrail (dans une église)", "Une fresque"], bonne: 0 },
+  ];
+  const roi = { type: "qcm", question: "Où un roi peut-il être représenté avec une couronne et un sceptre ?", choix: ["Dans une enluminure d'un livre ancien", "Sur une pièce"], bonne: 0 };
+  const lettre = { type: "courte", question: "Un moine décore une grande lettre avec de l'or. Quel est ce type de document ?", reponses: ["enluminure", "une enluminure"] };
+  const dates = { type: "courte", question: "En quelle année débute le règne de Charlemagne ?", reponses: ["768"] };
+  assert.ok(reponseDejaVue(roi, avant, "histoire"));
+  assert.ok(reponseDejaVue(lettre, avant, "histoire"));
+  assert.equal(reponseDejaVue(dates, avant, "histoire"), null);
+  assert.equal(reponseDejaVue({ type: "vf", question: "Un vitrail est en verre.", bonne: true }, avant, "histoire"), null);
+  // En français, « a » ou « imparfait » reviennent normalement ; en maths, un même nombre aussi.
+  assert.equal(reponseDejaVue(roi, avant, "francais"), null);
+  // Au dernier recours, une seule répétition est tolérée, pas une troisième.
+  assert.equal(reponseDejaVue(roi, avant, "histoire", 2), null);
+  assert.ok(reponseDejaVue(lettre, [...avant, roi], "histoire", 2));
+  assert.equal(reponseAttendue(avant[0]), "Une enluminure dans un manuscrit");
+  assert.equal(reponseAttendue(lettre), "enluminure");
+});

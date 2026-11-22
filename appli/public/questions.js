@@ -448,6 +448,19 @@ Réponds uniquement en JSON : {"raisonnement":"...","mot":"le mot qui manque"}`;
     }
     return null;
   }
+  // En histoire : « enluminure » à trouver sept fois sur dix, avec des questions tournées autrement.
+  // Hors français, maths et anglais (où « a » ou un même nombre reviennent normalement), le mot à trouver
+  // ne sert qu'une fois ; au dernier recours (max 2), une seule répétition est tolérée.
+  const reponseAttendue=x=>x.type==='qcm'?String((x.choix||[])[Number(x.bonne)]??''):x.type==='courte'?String((x.reponses||[])[0]??''):'';
+  const motCle=x=>[...motsPleins(sansDetail(reponseAttendue(x)))][0];
+  function reponseDejaVue(x,precedentes,matiere,max=1){
+    if(['francais','maths','anglais'].includes(matiere))return null;
+    const m=motCle(x);if(!m)return null;
+    const memes=precedentes.filter(p=>motCle(p)===m);
+    return memes.length>=max?`la réponse « ${reponseAttendue(x)} » a déjà été à trouver : interroger sur une autre notion de la leçon`:null;
+  }
+  global.reponseAttendue=reponseAttendue;
+  global.reponseDejaVue=reponseDejaVue;
   // « Trouve la faute » trois fois de suite : l'exercice tourne en rond.
   const serieFautes=qs=>{let n=0;for(let i=qs.length-1;i>=0&&qs[i].faute;i--)n++;return n};
   global.tropProche=tropProche;

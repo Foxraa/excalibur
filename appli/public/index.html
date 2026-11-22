@@ -1585,7 +1585,7 @@ async function genererQuestions(q,diffs,souple=false){
   const oralOK=voixQuiz(q.matiere),photos=photosPour(q.matiere);
   const nv=NIVEAU_QUIZ[q.niveau],{erreurs,contenu,faibles,comps,plusieurs}=q.ctx;
   const faites=q.questions.map((x,i)=>({x,r:q.rep[i]}));
-  const historique=faites.map((o,i)=>`  ${i+1}. ${o.r&&!o.r.pending?(o.r.ok?'[réussie]':'[ratée]'):'[en cours]'} (difficulte ${o.x.difficulte}) ${texteQuestion(o.x)}`).join('\n');
+  const historique=faites.map((o,i)=>`  ${i+1}. ${o.r&&!o.r.pending?(o.r.ok?'[réussie]':'[ratée]'):'[en cours]'} (difficulte ${o.x.difficulte}) ${texteQuestion(o.x)}${reponseAttendue(o.x)?` → réponse : ${reponseAttendue(o.x)}`:''}`).join('\n');
   const ratees=faites.filter(o=>o.r&&!o.r.pending&&!o.r.ok).slice(-2).map(o=>texteQuestion(o.x));
   // Partie fixe d'abord (consignes + leçon), partie variable à la fin : Ollama garde en mémoire
   // la lecture du début de la demande et n'a pas à relire la leçon à chaque question.
@@ -1625,7 +1625,7 @@ Forme JSON de chaque type de question :
  {"type":"courte","question":"consigne","oral":"texte lu à voix haute","reponses":["réponse attendue"],"explication":"...","indice":"...","difficulte":2}`:''}
 ]}
 
-${historique?`Questions déjà posées (ne les répète pas, change de notion ou d'angle) :
+${historique?`Questions déjà posées (ne les répète pas, change de notion ou d'angle${!['francais','maths','anglais'].includes(q.matiere)?", et ne fais pas retrouver une réponse déjà donnée : interroge sur les autres notions de la leçon":''}) :
 ${historique}
 `:''}${ratees.length?`${prenom()} vient de se tromper sur : ${ratees.map(t=>'« '+t+' »').join(' et ')}. Reviens sur la même notion autrement, avec un exemple nouveau et plus simple, pour qu'${G('il','elle')} la comprenne vraiment.
 `:''}${(q.refus||[]).length?`Ces questions ont été refusées, ne refais pas la même erreur :
@@ -1638,8 +1638,9 @@ Réponds uniquement avec un objet JSON {"questions":[...]} contenant exactement 
   const controles=(r&&Array.isArray(r.questions)?r.questions:[]).filter(q=>q&&q.question&&['qcm','vf','courte'].includes(q.type)&&!deja.has(norm(q.oral||q.question))).map(x=>({x,...controlerQuestion(x,{matiere:q.matiere,voix:oralOK,photos:photos.map(p=>p.id)})}));
   // Une question qui en répète une autre, ou un 4e « trouve la faute » d'affilée, est refusée.
   // Aux derniers essais (souple), on l'accepte : mieux vaut une question semblable que pas de question.
-  if(!souple){const vues=[...q.questions,...EXEMPLES_CONSIGNE];controles.forEach(c=>{if(!c.question)return;
-    const r=tropProche(c.question,vues)||(c.question.faute&&serieFautes(q.questions)>=2?"déjà deux questions « trouve le mot mal écrit » de suite : proposer un autre exercice de la leçon":null);
+  // Même alors, un mot à trouver ne revient pas une troisième fois.
+  {const vues=[...q.questions,...EXEMPLES_CONSIGNE];controles.forEach(c=>{if(!c.question)return;
+    const r=souple?reponseDejaVue(c.question,vues,q.matiere,2):tropProche(c.question,vues)||reponseDejaVue(c.question,vues,q.matiere)||(c.question.faute&&serieFautes(q.questions)>=2?"déjà deux questions « trouve le mot mal écrit » de suite : proposer un autre exercice de la leçon":null);
     if(r){c.refus=r;c.question=null}else vues.push(c.question)})}
   controles.filter(c=>c.refus).forEach(c=>{console.warn('Question refusée',c.x.question,'→',c.refus);q.refus=[...(q.refus||[]),{question:String(c.x.question),refus:c.refus}].slice(-3)});
   const qs=controles.filter(c=>c.question&&!(c.question.oral&&deja.has(norm(c.question.oral)))).map(c=>c.question);
