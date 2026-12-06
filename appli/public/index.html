@@ -3237,14 +3237,15 @@ function vEpees(){
 /* Le choix du monde (l'habillage) et du clair / sombre appartient à l'enfant : il change le vocabulaire, les niveaux, l'objet du jour et les couleurs. */
 /* Les mondes fermés ont leur nom flouté pour garder la surprise ; le prochain à s'ouvrir l'est un peu moins. */
 function vMondes(){
-  const et=bilan().total,proch=prochainMonde(et);
+  const b=bilan(),et=b.total,proch=prochainMonde(et),fr=n=>n.toLocaleString('fr-FR');
   const flou=id=>`<span style="filter:blur(${proch&&proch.id===id?3.5:7}px);user-select:none" aria-hidden="true">${esc(SKINS[id].nom)}</span>`;
   return `<h2>Mon monde</h2>
   <section class="card stack"><p>Choisis le monde dans lequel tu veux apprendre. Tes étoiles et tes progrès restent les mêmes.</p>
   <div class="row">${Object.entries(SKINS).map(([id,k])=>mondeOuvert(id,et)||skinId()===id
     ?`<button class="btn ${skinId()===id?'primary':''}" data-act="skin" data-v="${id}" aria-pressed="${skinId()===id}">${k.ico} ${esc(k.nom)}</button>`
     :`<button class="btn" disabled title="S'ouvre à ${SEUILS_MONDES[id].toLocaleString('fr-FR')} étoiles gagnées" aria-label="Monde mystère">🔒 ${flou(id)}</button>`).join('')}</div>
-  ${(p=>p?`<p class="small muted">🎁 Prochain monde à ${p.seuil.toLocaleString('fr-FR')} étoiles gagnées : encore ${(p.seuil-et).toLocaleString('fr-FR')} ★. Lequel ? Surprise !</p>`:'')(proch)}</section>
+  <p class="small muted">⭐ Depuis le début, tu as gagné ${fr(et)} ★${b.spent?` : tu en as dépensé ${fr(b.spent)} au trésor, il t'en reste ${fr(b.solde)}. Les étoiles dépensées comptent quand même pour ouvrir les mondes !`:'.'}</p>
+  ${(p=>p?`<p class="small muted">🎁 Prochain monde à ${fr(p.seuil)} étoiles gagnées : encore ${fr(p.seuil-et)} ★. Lequel ? Surprise !</p>`:'')(proch)}</section>
   <section class="card stack"><h3>Clair ou sombre</h3>
   <div class="row">${Object.entries(THEMES).map(([id,l])=>`<button class="btn ${themeId()===id?'primary':''}" data-act="theme" data-v="${id}" aria-pressed="${themeId()===id}">${l}</button>`).join('')}</div></section>`;
 }
