@@ -677,3 +677,10 @@ test("hors français, maths et anglais, deux questions ne font pas trouver le m�
   assert.equal(reponseAttendue(avant[0]), "Une enluminure dans un manuscrit");
   assert.equal(reponseAttendue(lettre), "enluminure");
 });
+
+test("« dans quelle phrase le mot vague… » : chaque phrase proposée contient ce mot", () => {
+  const q = "Dans quelle phrase le mot vague fait-il partie du champ lexical de la mer ?";
+  assert.ok(c({ type: "qcm", question: q, choix: ["Le professeur explique la leçon.", "Les enfants construisent un château de sable sur la plage.", "Le chien attrape une balle."], bonne: 1 }, { matiere: "francais" }).refus);
+  assert.ok(c({ type: "qcm", question: q, choix: ["Une vague de froid arrive.", "Les vagues frappent la digue.", "Il habite près d'un terrain vague."], bonne: 1 }, { matiere: "francais" }).question);
+  assert.ok(c({ type: "qcm", question: "Dans quelle phrase le mot « louer » veut-il dire faire l'éloge ?", choix: ["Ils louent une maison.", "On loue son courage."], bonne: 1 }, { matiere: "francais" }).question);
+});

@@ -251,8 +251,20 @@
     .replace(/(?<!\p{L})le bon mot(?!\p{L})/giu,'les bons mots')
     .replace(/(?<!\p{L})quel mot complète(?!\p{L})/giu,'quels mots complètent')
     .replace(/(?<!\p{L})le trou(?!\p{L})/giu,'les trous');
+  // « Dans quelle phrase le mot vague fait-il partie du champ lexical de la mer ? » avec des phrases sans « vague » :
+  // chaque phrase proposée doit contenir le mot (ou une forme : vagues, louent pour louer).
+  const MOT_DANS_PHRASES=/(?<!\p{L})quelle phrase(?!\p{L})[^?]*?(?<!\p{L})(?:le|du) mot\s*[«"“'‘]?\s*([\p{L}’'-]+)/iu;
+  const PAS_UN_MOT=new Set("en de du des souligné soulignés écrit est qui que mis".split(' '));
+  function motAbsentDesChoix(t,choix){
+    const m=t.match(MOT_DANS_PHRASES),mot=m&&propre(m[1]);
+    if(!mot||mot.length<3||PAS_UN_MOT.has(mot))return null;
+    const debut=mot.slice(0,Math.max(4,mot.length-1));
+    const present=c=>(propre(c).match(/[\p{L}’'-]+/gu)||[]).some(w=>w===mot||w.startsWith(debut));
+    return choix.some(c=>!present(c))?`chaque phrase proposée doit contenir le mot « ${m[1]} » dont parle la question`:null;
+  }
   function controlerQcm(x,t){
     t=consigneAuPluriel(t);
+    {const r=Array.isArray(x.choix)&&motAbsentDesChoix(t,x.choix.map(String));if(r)return {refus:r}}
     const bonne=Number(x.bonne),vus=new Map();
     (Array.isArray(x.choix)?x.choix:[]).forEach((c,i)=>{const k=propre(c);if(!vus.has(k)||i===bonne)vus.set(k,{t:String(c),ok:i===bonne||vus.get(k)?.ok})});
     let ch=[...vus.values()];
