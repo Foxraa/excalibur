@@ -448,6 +448,11 @@ textarea.brouillon{min-height:200px;line-height:32px;padding:6px 14px 6px 40px;b
 .radar .rd-val{fill:var(--ink)}
 .radar .rd-sous{fill:var(--ink-soft);font-size:11px;font-weight:400}
 .radar .rd-pct{fill:var(--ink-soft);font-size:10px;font-family:var(--f-body)}
+.radar .rd-ecart{font-size:12px}
+.radar .rd-plus{fill:var(--ok)}
+.radar .rd-moins{fill:var(--bad)}
+.rd-legende{text-align:center}
+.rd-legende i{display:inline-block;width:22px;margin-right:6px;vertical-align:middle;border-top:2px dashed var(--ink-soft)}
 table.t{border-collapse:separate;border-spacing:0;width:100%;font-variant-numeric:tabular-nums}
 table.t td,table.t th{padding:9px 10px;border-bottom:2px dashed var(--line);text-align:left}
 table.t tr:last-child td{border-bottom:0}
@@ -2630,25 +2635,38 @@ function progLecon(id){
     resume:`Objectif du programme officiel de CM1 (${M(c.m).nom}, ${c.d}) : ${c.t}.${dom.p?' Précision du programme : '+dom.p:''}${liees.length?' Leçons vues en classe sur ce point : '+liees.map(l=>l.titre).join(' ; ')+'.':''}`,
     cours:{aRetenir:liees.flatMap(l=>(l.cours&&l.cours.aRetenir)||[]).slice(0,8)},pointsFaibles:liees.flatMap(l=>l.pointsFaibles||[]).slice(0,6)};
 }
-function compteurs(cs){const n={avenir:0,vu:0,fragile:0,progres:0,acquis:0,total:cs.length};cs.forEach(c=>n[etatComp(c).etat]++);n.vus=n.total-n.avenir;return n}
+function compteurs(cs,jusqua){const n={avenir:0,vu:0,fragile:0,progres:0,acquis:0,total:cs.length};cs.forEach(c=>n[etatComp(c,jusqua).etat]++);n.vus=n.total-n.avenir;return n}
 function barre(n){const t=n.total||1;return `<div class="pbar" role="img" aria-label="${n.acquis} sus, ${n.progres} en bonne voie, ${n.fragile} à retravailler, ${n.vu} vus en classe, ${n.avenir} pas encore vus">${['acquis','progres','vu','fragile'].map(k=>n[k]?`<i style="width:${100*n[k]/t}%;background:${ETAT_COUL[k]}"></i>`:'').join('')}</div>`}
 /* Le radar : dans chaque matière, ce qui est su parmi ce qui a été vu en classe. pourParent : le texte parle de l'enfant à la 3e personne. */
 const NOM_RADAR={francais:'Français',maths:'Maths',histoire:'Histoire',geographie:'Géographie',sciences:'Sciences',emc:'EMC'};
+/* La comparaison du radar : la forme qu'il avait il y a une semaine, un mois, ou à la rentrée (état à la fin de ce jour-là). */
+const RADAR_DEPUIS={semaine:['Semaine','il y a une semaine','cette semaine',()=>addDays(TODAY(),-7)],
+  mois:['Mois','il y a un mois','ce mois-ci',()=>addDays(TODAY(),-30)],
+  rentree:['Depuis la rentrée','à la rentrée','depuis la rentrée',()=>addDays(ANNEE.debut,-1)]};
 function vRadar(pourParent){
-  const ms=PROG_MATS.map(id=>{const n=compteurs(COMPETENCES.filter(c=>c.m===id));return {id,n,...axesRadar(n)}});
+  const k=RADAR_DEPUIS[state.radarDepuis]?state.radarDepuis:'mois',[,quand,periode,jour]=RADAR_DEPUIS[k];
+  const ts=new Date(jour()+'T23:59:59').getTime();
+  const ms=PROG_MATS.map(id=>{const cs=COMPETENCES.filter(c=>c.m===id),n=compteurs(cs),a=axesRadar(compteurs(cs,ts));
+    return {id,n,...axesRadar(n),avant:a.maitrise,vusAvant:a.vus}});
   if(!ms.some(x=>x.vus))return '';
-  const axes=ms.map(({id,n,vus,total,maitrise})=>({nom:NOM_RADAR[id]||M(id).nom,c:M(id).c,maitrise,
-    sous:!vus?'pas encore commencé':`${vus}/${total} objectif${vus>1?'s':''} vu${vus>1?'s':''}${maitrise===null?' · trop tôt':''}`,
+  const axes=ms.map(({id,n,vus,vusAvant,total,maitrise,avant})=>({nom:NOM_RADAR[id]||M(id).nom,c:M(id).c,maitrise,avant,
+    sous:!vus?'pas encore commencé':`${vus}/${total} objectif${vus>1?'s':''} vu${vus>1?'s':''}${vus>vusAvant?` · +${vus-vusAvant}`:''}${maitrise===null?' · trop tôt':''}`,
     titre:`${M(id).nom} : ${n.acquis} su${n.acquis>1?'s':''}, ${n.progres} en bonne voie, ${n.fragile} à retravailler, ${n.vu} pas encore vérifié${n.vu>1?'s':''} ; ${vus} objectif${vus>1?'s':''} vu${vus>1?'s':''} en classe sur ${total}`}));
   // Le plus avancé et le plus à travailler, parmi les matières assez commencées pour avoir une maîtrise.
   const vus=ms.filter(x=>x.maitrise!==null).sort((a,b)=>b.maitrise-a.maitrise),fort=vus[0],faible=vus[vus.length-1];
   const qui=esc(prenom());
   const phrase=fort&&fort.maitrise>0?(pourParent?`${qui} est le plus à l'aise en <b>${esc(M(fort.id).nom)}</b>`:accorder(`Tu es le plus fort[/e] en <b>${esc(M(fort.id).nom)}</b>`))
     +(faible!==fort&&faible.maitrise<fort.maitrise?` · ${pourParent?'le plus à travailler':'à travailler'} : <b>${esc(M(faible.id).nom)}</b>`:'')+'.':'';
+  // Ce qui a le plus progressé sur la période (en points, comme sur le radar).
+  const pts=x=>x.maitrise!==null&&x.avant!==null?Math.round(100*x.maitrise)-Math.round(100*x.avant):0;
+  const monte=ms.slice().sort((a,b)=>pts(b)-pts(a))[0];
+  const progres=monte&&pts(monte)>0?`${pourParent?qui+' a':'Tu as'} le plus progressé ${periode} en <b>${esc(M(monte.id).nom)}</b> (+${pts(monte)} points).`:'';
   return `<section class="card"><div class="sec-title"><h3>${pourParent?`Où en est ${qui}, matière par matière`:'Où j\'en suis, matière par matière'}</h3></div>
+    <div class="matpick" role="group" aria-label="Comparer avec">${Object.entries(RADAR_DEPUIS).map(([v,[l]])=>`<button class="btn" style="--m:var(--accent)" data-act="radar-depuis" data-v="${v}" aria-pressed="${v===k}">${l}</button>`).join('')}</div>
     <div class="radar">${radarSVG(axes)}</div>
-    ${phrase?`<p class="small">${phrase}</p>`:''}
-    <p class="small muted">${pourParent?`Pour chaque matière, parmi ce qui a déjà été vu en classe, la part qui est sue d'après les quiz, les exercices du cahier et les évaluations (« En bonne voie » compte pour moitié). Sous le nom, l'avancée dans le programme de CM1.`:'Pour chaque matière : ce que tu sais déjà, parmi ce que tu as vu en classe. Plus la zone verte est grande, mieux c\'est : elle grandit avec tes quiz et tes évaluations.'}</p></section>`;
+    <p class="small muted rd-legende"><i aria-hidden="true"></i>En pointillé : ${pourParent?'où il en était':'où tu en étais'} ${quand}.</p>
+    ${phrase?`<p class="small">${phrase}</p>`:''}${progres?`<p class="small">${progres}</p>`:''}
+    <p class="small muted">${pourParent?`Pour chaque matière, parmi ce qui a déjà été vu en classe, la part qui est sue d'après les quiz, les exercices du cahier et les évaluations (« En bonne voie » compte pour moitié). Sous le nom, l'avancée dans le programme de CM1 (+N : objectifs vus en classe ${periode}). Une matière peut baisser quand une nouvelle leçon arrive : elle compte tout de suite parmi ce qui a été vu, avant d'être sue.`:'Pour chaque matière : ce que tu sais déjà, parmi ce que tu as vu en classe. Plus la zone verte est grande, mieux c\'est : elle grandit avec tes quiz et tes évaluations. Si une matière baisse un peu, c\'est souvent qu\'une nouvelle leçon vient d\'arriver.'}</p></section>`;
 }
 /* À relier par l'IA : ce qui n'a aucun objectif, et ce que l'appli a seulement deviné. */
 const aRelier=()=>[...all('lecons').filter(l=>!l.horsProgramme&&(!(l.competences||[]).length||l.lien==='auto')).map(x=>['l',x]),
@@ -3769,6 +3787,7 @@ document.addEventListener('click',async e=>{
     case 'defi-rep':repDefi(v);break;
     case 'defi-suite':suiteDefi();window.scrollTo({top:0});break;
     case 'periode':state.periode=Number(v);render();break;
+    case 'radar-depuis':state.radarDepuis=v;render();break;
     case 'matiere':go('matiere',v);break;
     case 'lecon':go('lecon',id);break;
     case 'chrono':state.chrono=v==='1';render();break;

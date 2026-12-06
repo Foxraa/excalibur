@@ -41,6 +41,28 @@ test("moins de trois matières : pas de radar", () => {
   assert.equal(radarSVG([{ nom: "A", maitrise: 1 }, { nom: "B", maitrise: 1 }]), "");
 });
 
+test("avec une date de comparaison : la forme d'avant en pointillé et l'écart en points", () => {
+  const axes = SIX.map((nom, i) => ({ nom, maitrise: 0.5, avant: i === 0 ? 0.44 : i === 1 ? 0.54 : i === 2 ? null : 0.5 }));
+  const svg = radarSVG(axes);
+  assert.match(svg, /class="rd-avant"/);
+  assert.match(svg, /Français <tspan class="rd-val">50 %<\/tspan><tspan class="rd-ecart rd-plus"> \+6<\/tspan>/);
+  assert.match(svg, /Maths <tspan class="rd-val">50 %<\/tspan><tspan class="rd-ecart rd-moins"> −4<\/tspan>/);
+  // Pas de pourcentage avant, ou rien n'a bougé : pas d'écart affiché.
+  assert.equal((svg.match(/rd-ecart/g) || []).length, 2);
+  assert.match(svg, /Français : 50 % su, \+6 points/);
+});
+
+test("sans date de comparaison : pas de forme d'avant", () => {
+  const svg = radarSVG(SIX.map((nom) => ({ nom, maitrise: 0.5 })));
+  assert.ok(!svg.includes("rd-avant"));
+  assert.ok(!svg.includes("rd-ecart"));
+});
+
+test("aucune matière n'avait de pourcentage avant : pas de forme d'avant", () => {
+  const svg = radarSVG(SIX.map((nom) => ({ nom, maitrise: 0.5, avant: null })));
+  assert.ok(!svg.includes("rd-avant"));
+});
+
 test("les noms sont échappés", () => {
   const axes = [{ nom: "<b>", maitrise: 1 }, { nom: "B", maitrise: 1 }, { nom: "C", maitrise: 1 }];
   assert.ok(!radarSVG(axes).includes("<b>"));
