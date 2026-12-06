@@ -54,7 +54,8 @@
   // Si le cartable est ouvert sur deux appareils, on récupère les changements de l'autre.
   // La page n'est redessinée que si une collection a vraiment changé : sinon elle ne bouge pas.
   // Une lecture croisée par un enregistrement est jetée : elle pourrait dater d'avant celui-ci.
-  setInterval(async () => {
+  // En revenant sur l'onglet, on regarde tout de suite : un rangement fait ailleurs met aussitôt la mission du jour à jour.
+  async function relire() {
     if (document.hidden || pending || !cache) return;
     const debut = ecritures;
     try {
@@ -66,7 +67,10 @@
         if (!pareil(avant[col], neuf[col])) cbs.forEach(cb => cb(snap(col)));
       });
     } catch (e) {}
-  }, 30000);
+  }
+  setInterval(relire, 30000);
+  document.addEventListener('visibilitychange', () => document.hidden ? null : relire());
+  window.addEventListener('focus', relire);
 
   let status = null;
   const getStatus = () => status || (status = fetch('/api/status').then(r => r.json()).catch(() => ({ ai: false })));

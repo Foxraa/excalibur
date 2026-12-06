@@ -17,8 +17,11 @@ async function monter(donnees) {
     if (f.attente) await f.attente;
     return reponse();
   };
-  const window = {};
-  vm.runInNewContext(code, { window, fetch, document: { hidden: false }, setInterval: cb => { f.tic = cb; }, console });
+  f.ecoute = {};
+  const ecouter = (type, cb) => { f.ecoute[type] = cb; };
+  const window = { addEventListener: ecouter };
+  f.document = { hidden: false, addEventListener: ecouter };
+  vm.runInNewContext(code, { window, fetch, document: f.document, setInterval: cb => { f.tic = cb; }, console });
   f.window = window;
   f.db = await window.claude.use("db");
   return f;
@@ -107,4 +110,17 @@ test("une suppression refusée lève une erreur et garde le document en cache", 
   await assert.rejects(f.db.collection("config").doc("main").delete(), { code: "parent" });
   const s = []; f.db.collection("config").onSnapshot(x => s.push(x.docs.map(d => d.id)));
   assert.equal(JSON.stringify(s[0]), JSON.stringify(["main"]));
+});
+
+// Les photos rangées depuis le chat arrivent par le serveur : en revenant sur l'onglet, la page (et sa mission du jour) se met à jour sans attendre.
+test("revenir sur l'onglet relit le cartable tout de suite", async () => {
+  const f = await monter({ devoirs: {} });
+  const d = compter(f.db, "devoirs");
+  f.serveur = { devoirs: { x: { titre: "Exercice 4" } } };
+  await f.ecoute.visibilitychange();
+  assert.equal(JSON.stringify(d), JSON.stringify([["x"]]));
+  f.document.hidden = true;
+  f.serveur = { devoirs: {} };
+  await f.ecoute.visibilitychange();
+  assert.equal(d.length, 1);
 });

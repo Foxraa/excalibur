@@ -2323,16 +2323,25 @@ function baseDuJour(t){
     btn:`<button class="btn primary big" data-act="defi" data-v="${tb?'tables':'ortho'}" data-n="${tb?n:''}">C'est parti !</button>`};
 }
 /* La mission du jour : UNE chose à faire maintenant, de la plus urgente à la moins urgente.
-   Devoir en retard ou proche, puis les révisions de base, la leçon à réviser (étoile du jour d'abord), un objectif à retravailler,
-   une leçon de la semaine pas encore lue, et sinon ajouter ce qu'il a fait en classe. */
+   Devoir en retard ou proche, puis un devoir plus lointain (prendre de l'avance), les révisions de base, la leçon à réviser
+   (étoile du jour d'abord), un objectif à retravailler, une leçon de la semaine pas encore lue, et sinon ajouter ce qu'il a fait en classe.
+   Elle est recalculée à chaque affichage : un devoir rangé depuis le cartable passe aussitôt devant le reste. */
+const pauseDuSoir=()=>({ico:'🌙',titre:'Soirée tranquille',detail:"Pas d'école demain : ce soir, c'est repos. Rien à faire, sauf si tu en as envie.",
+  btn:`<button class="btn ghost" data-act="encore">Une mission quand même</button>`});
 function missionDuJour(){
-  const t=TODAY(),dv=all('devoirs').filter(d=>!d.fait).sort((a,b)=>a.pour<b.pour?-1:1);
-  const d=dv.find(x=>x.pour<=limiteDevoirs(t));
-  if(d){const l=['Contrôle','Leçon à apprendre','Révision'].includes(d.type)&&leconsLiees(d)[0];
-    return {devoir:true,ico:'✏️',titre:d.titre,detail:`${M(d.matiere).nom} · ${d.type||'Devoir'} ${d.pour<t?'en retard':'pour '+quandDevoir(d.pour,t)}${d.detail?' · '+d.detail:''}`,
-    btn:`${l?`<button class="btn" data-act="lecon" data-id="${l.id}">📖 Relire « ${esc(l.titre)} »</button>${sample?`<button class="btn" data-act="quiz-lecon" data-id="${l.id}" data-niveau="normal">Me tester</button>`:''}`:''}<button class="btn primary big" data-act="devoir-ok" data-id="${d.id}">C'est fait !</button><button class="btn" data-act="tab" data-v="devoirs">Tous mes devoirs</button>`}}
-  if(soireePause(t)&&!state.encore)return {ico:'🌙',titre:'Soirée tranquille',detail:"Pas d'école demain : ce soir, c'est repos. Rien à faire, sauf si tu en as envie.",
-    btn:`<button class="btn ghost" data-act="encore">Une mission quand même</button>`};
+  const t=TODAY(),dv=all('devoirs').filter(d=>!d.fait).sort((a,b)=>a.pour<b.pour?-1:a.pour>b.pour?1:(a.createdAt||0)-(b.createdAt||0));
+  const d=dv.find(x=>x.pour<=limiteDevoirs(t))||dv[0];
+  if(d){const avance=d.pour>limiteDevoirs(t);
+    if(avance&&soireePause(t)&&!state.encore)return pauseDuSoir();
+    /* La leçon du cahier sur ce sujet, sinon celle du programme, sinon l'objectif lui-même : de quoi s'entraîner sur tout devoir
+       (sauf le matériel à apporter), exercices compris. */
+    const utile=d.type!=='Matériel à apporter',l=utile&&leconsLiees(d)[0],r=utile&&!l&&refsLiees(d).find(c=>c.matiere===d.matiere),
+      cp=utile&&!l&&!r&&(d.competences||[]).find(COMP),exo=!['Contrôle','Leçon à apprendre','Révision'].includes(d.type);
+    const quiz=!sample?'':l||r?`<button class="btn" data-act="quiz-lecon" data-id="${l?l.id:'ref:'+esc(r.id)}" data-niveau="normal">${exo?"M'entraîner":'Me tester'}</button>`
+      :cp?`<button class="btn" data-act="quiz-comp" data-id="${esc(cp)}">M'entraîner</button>`:'';
+    return {devoir:true,ico:'✏️',titre:d.titre,detail:`${M(d.matiere).nom} · ${d.type||'Devoir'} ${d.pour<t?'en retard':'pour '+quandDevoir(d.pour,t)}${avance?" · prends de l'avance":''}${d.detail?' · '+d.detail:''}`,
+    btn:`${l?`<button class="btn" data-act="lecon" data-id="${l.id}">📖 Relire « ${esc(l.titre)} »</button>`:r?`<button class="btn" data-act="cours" data-id="${esc(r.id)}">📖 Relire la leçon ${esc(r.code)}</button>`:''}${quiz}<button class="btn primary big" data-act="devoir-ok" data-id="${d.id}">C'est fait !</button><button class="btn" data-act="tab" data-v="devoirs">Tous mes devoirs</button>`}}
+  if(soireePause(t)&&!state.encore)return pauseDuSoir();
   const base=baseDuJour(t);if(base)return base;
   const ej=etoileDuJour(),l=ej||(aReviser()[0]||{}).l;
   if(l)return {ico:'📖',titre:`Relis « ${l.titre} », puis fais le quiz`,detail:`${M(l.matiere).nom} · ${etatLecon(l).raison}${ej?" · leçon du jour":''}`,
@@ -2356,7 +2365,7 @@ function vJour(){
   const t=TODAY(),s=serie(),r=S.routine.get(t)||{items:{}};
   const tip=astuceDu(t,TIPS);
   const m=loading()?null:missionDuJour();
-  // Déjà travaillé aujourd'hui : mission accomplie (sauf un devoir qui presse ou les bases), une autre seulement s'il la demande.
+  // Déjà travaillé aujourd'hui : mission accomplie (sauf un devoir à faire ou les bases), une autre seulement s'il la demande.
   const fini=m&&!m.devoir&&!m.base&&s.aujourdhui&&!state.encore;
   const rt=routineDu(t),nbR=rt.filter(it=>r.items&&r.items[it.id]).length;
   return `${vacEnCours()?`<div class="row" style="justify-content:center"><button class="btn primary" data-act="vac-on">🏖️ Revenir à mes vacances</button></div>`:''}
