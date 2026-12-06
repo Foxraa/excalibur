@@ -688,3 +688,20 @@ test("« dans quelle phrase le mot vague… » : chaque phrase proposée contien
   assert.ok(c({ type: "qcm", question: q, choix: ["Une vague de froid arrive.", "Les vagues frappent la digue.", "Il habite près d'un terrain vague."], bonne: 1 }, { matiere: "francais" }).question);
   assert.ok(c({ type: "qcm", question: "Dans quelle phrase le mot « louer » veut-il dire faire l'éloge ?", choix: ["Ils louent une maison.", "On loue son courage."], bonne: 1 }, { matiere: "francais" }).question);
 });
+
+test("une figure de géométrie : seulement en maths, bien décrite et d'accord avec la question", async () => {
+  await import("./public/figures.js");
+  const figure = { points: { A: [0, 0], B: [5, 0], C: [4, 3], D: [-3, 3] }, segments: ["AB", "AC", "AD"], angles: ["BAD"] };
+  const x = { type: "qcm", question: "Sur la figure, quelle est la nature de l'angle BAD ?", figure, choix: ["aigu", "droit", "obtus"], bonne: 2 };
+  const ok = c(x, { matiere: "maths", figures: true });
+  assert.ok(ok.question, ok.refus);
+  assert.deepEqual(ok.question.figure.segments, ["AB", "AC", "AD"]);
+  assert.ok(c(x, { matiere: "histoire" }).refus, "pas de figure hors maths");
+  assert.match(c({ ...x, bonne: 0 }, { matiere: "maths", figures: true }).refus, /^figure : /);
+  assert.match(c({ ...x, figure: { points: { A: [0, 0] } } }, { matiere: "maths", figures: true }).refus, /^figure : /);
+  // Sans figure, « sur la figure » reste refusé.
+  const { figure: _, ...sans } = x;
+  assert.ok(c(sans, { matiere: "maths", figures: true }).refus);
+  // La relecture reçoit les mesures calculées.
+  assert.match(globalThis.promptJuge(ok.question, "Mathématiques"), /angle BAD = 135° \(obtus/);
+});

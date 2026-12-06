@@ -291,7 +291,21 @@
     if(phraseInutile(t,ch[b].t))return {refus:REFUS_PHRASE};
     return {question:{...x,question:aTrou(t,ch[b].t)||t,choix:ch.map(c=>c.t),bonne:b}};
   }
+  // Une figure de géométrie (x.figure, voir figures.js) : seulement en maths. Elle est relue, puis comparée à la question.
   function controlerQuestion(x,ctx={}){
+    const F=global.FIGURES;
+    if(x.figure==null||x.figure===''||x.figure===false){const {figure,...sans}=x;return controlerTexte(sans,ctx)}
+    if(!ctx.figures||!F)return {refus:"aucune figure ne peut être dessinée dans cette matière : décrire avec des mots"};
+    if(String(x.image??'').trim())return {refus:"une question montre une photo ou une figure, pas les deux"};
+    const f=F.normaliser(x.figure);
+    if(f.refus)return {refus:'figure : '+f.refus};
+    const r=controlerTexte({...x,figure:f.figure},ctx);
+    if(r.refus)return r;
+    if(r.question.oral)return {refus:"une question avec une figure se lit à l'écran : pas de texte lu à voix haute"};
+    const e=F.controler(r.question);
+    return e?{refus:'figure : '+e}:r;
+  }
+  function controlerTexte(x,ctx={}){
     let t=String(x.question??'').trim();
     if(!t)return {refus:'question vide'};
     t=t.replace(/^(?:vrai ou faux|vrai\/faux)\s*[:?.]\s*/i,'').replace(PIEGE,'').trim();
@@ -300,13 +314,15 @@
     if(BAVARDAGE.test(t))return {refus:'la question parle de ce qui a été fait avant'};
     // ctx.photos : les photos que cette matière peut montrer (paysages.js).
     const image=String(x.image??'').trim(),photos=ctx.photos||[];
+    // Avec une figure dessinée, « sur la figure » a un sens ; une carte ou une photo restent absentes.
+    const tImg=x.figure?t.replace(/(?<!\p{L})(?:figures?|dessins?|croquis|sch[ée]mas?)(?!\p{L})/giu,'tracé'):t;
     // « Le paysage de la photo [littoral-calanque] » : l'enfant ne doit jamais voir le nom interne d'une photo.
     if(photos.some(p=>t.includes(p))||/\[[a-z]+(?:-[a-z]+)+\]/.test(t))return {refus:"la question écrit le nom interne d'une photo : mettre son id seulement dans \"image\", et dire « Sur la photo, »"};
     if(image&&!photos.includes(image))return {refus:photos.length?`la photo « ${image} » n'existe pas : choisir un id de la liste des photos`:"il n'y a pas de photo à montrer dans cette matière : décrire avec des mots"};
-    if(!image&&IMAGE_ABSENTE.test(t))return {refus:photos.length?"aucune photo n'est choisie : mettre dans \"image\" l'id d'une photo de la liste, ou décrire avec des mots ce qu'on voit":"aucune image n'est affichée : décrire avec des mots ce qu'on voit (« Sur une photo de campagne, on voit… »)"};
+    if(!image&&IMAGE_ABSENTE.test(tImg))return {refus:photos.length?"aucune photo n'est choisie : mettre dans \"image\" l'id d'une photo de la liste, ou décrire avec des mots ce qu'on voit":"aucune image n'est affichée : décrire avec des mots ce qu'on voit (« Sur une photo de campagne, on voit… »)"};
     x={...x,image:image||undefined};
     // « Dans le graphique, la barre la plus haute… » : aucun graphique n'est affiché.
-    if(!image&&DOC_ABSENT.test(t))return {refus:"la question parle d'un graphique, d'une carte ou d'un document qui n'est pas affiché : tout écrire avec des mots dans la question"};
+    if(!image&&DOC_ABSENT.test(tImg))return {refus:"la question parle d'un graphique, d'une carte ou d'un document qui n'est pas affiché : tout écrire avec des mots dans la question"};
     // Les photos sont des photos : « Sur cette carte, où est la légende ? » avec une photo de Marseille n'a pas de sens.
     if(image&&/(?<!\p{L})(?:cette|la|sur la|une) (?:carte|plan|sch[ée]ma|graphique|figure)(?!\p{L})/iu.test(t))return {refus:"l'image montrée est une photo, pas une carte ni un schéma : poser une question sur ce qu'on voit sur la photo"};
     if(!image&&Array.isArray(x.choix)&&x.choix.some(c=>/(?<!\p{L})(?:photo|image)(?!\p{L})/iu.test(String(c))))return {refus:"les choix parlent de photos qui ne sont pas affichées : décrire avec des mots"};
@@ -372,7 +388,7 @@
     const choix=x.type==='courte'?null:enChoix(x).choix;
     return `Résous cet exercice de mathématiques de CM1, pas à pas, sans te presser.
 
-${x.question}${choix?`\nChoix : ${choix.join(' ; ')}`:''}
+${x.question}${figureVue(x)}${choix?`\nChoix : ${choix.join(' ; ')}`:''}
 
 Réponds uniquement en JSON : {"raisonnement":"...","resultat":"le nombre trouvé"${choix?',"choix":"le choix exact"':''}}`;
   }
@@ -501,19 +517,21 @@ Réponds uniquement en JSON : {"raisonnement":"...","mot":"le mot qui manque"}`;
   /* Relecture critique, avant que l'enfant voie la question : sur 150 questions générées, on trouvait
      des faits faux (le biface « taillé sur une seule face »), deux choix justes (9 × 5 + 9 et 6 × 9),
      ou des variantes fausses acceptées (« cook » pour « my mother ___ »). */
+  // L'IA ne voit pas le dessin : elle reçoit ses mesures, calculées par figures.js.
+  const figureVue=x=>x.figure&&global.FIGURES?`\nFigure dessinée sous la question (mesures exactes, calculées sur le dessin) : ${global.FIGURES.decrire(x.figure)}`:'';
   function promptJuge(x,matiere){
     const ch=x.type==='qcm'?x.choix.map((c,i)=>`  ${i+1}. ${c}${i===Number(x.bonne)?'   ← prévu comme juste':''}`).join('\n'):'';
     const prevu=x.type==='vf'?`Réponse prévue : ${x.bonne?'VRAI':'FAUX'}`:x.type==='courte'?`Réponses acceptées : ${x.reponses.map(r=>`« ${r} »`).join(' ; ')}`:`Choix :\n${ch}`;
     return `Tu relis une question de quiz pour un élève de CM1, avant qu'il la voie. Sois exigeant : une erreur ici apprend une chose fausse à l'enfant, ou lui compte faux une bonne réponse.
 
 Matière : ${matiere}
-Question : ${x.question}
+Question : ${x.question}${figureVue(x)}
 ${prevu}
 
 Vérifie :
 1. La réponse prévue est-elle exacte (faits, dates, règles, calculs) ?
 ${x.type==='qcm'?"2. Un autre choix est-il juste lui aussi, ou défendable par un enfant qui connaît sa leçon ?":x.type==='courte'?"2. Parmi les réponses acceptées, lesquelles sont fausses ou ne répondent pas à la question ?":"2. L'affirmation est-elle vraie ou fausse sans ambiguïté ?"}
-3. La question se comprend-elle seule, sans image, texte, tableau ou carte qui ne serait pas écrit dedans ?
+3. La question se comprend-elle seule, sans image, texte, tableau ou carte qui ne serait pas écrit dedans ?${x.figure?" La figure décrite est bien montrée à l'élève : il la voit, avec le nom des points.":''}
 
 Réponds uniquement en JSON, sans rien avant ni après : {"raisonnement":"3 phrases au plus","exacte":true,${x.type==='qcm'?'"autreJuste":"le texte exact d\'un autre choix juste, ou \\"\\"",':''}${x.type==='courte'?'"reponsesFausses":["réponses acceptées qui sont fausses"],':''}"comprehensible":true}`;
   }
