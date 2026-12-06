@@ -2182,12 +2182,27 @@ function refLecon(id){
   return {id:'ref:'+c.id,ref:true,titre:c.titre,matiere:c.matiere,notions:[],competences:c.objectifs.filter(COMP),resume:'Leçon de référence du programme de CM1.',cours:{},
     transcription:c.texte,pointsFaibles:all('lecons').filter(l=>(l.competences||[]).some(x=>c.objectifs.includes(x))).flatMap(l=>l.pointsFaibles||[]).slice(0,6)};
 }
-function quizRef(id){const qs=all('quiz').filter(q=>q.termine&&!q.valide&&(q.leconIds||[]).includes('ref:'+id));return qs.length?Math.max(...qs.map(quizPct)):revValidee(id)?1:null}
+function quizRef(id){const qs=all('quiz').filter(q=>q.termine&&!q.valide&&(q.leconIds||[]).includes('ref:'+id));return qs.length?Math.max(...qs.map(quizPct)):revValidee(id)||controleCours(id)?1:null}
 /* Révision validée à la main (valide:true) : ni questions ni étoiles, affichée « révisée ✓ ». */
 const revValidee=id=>all('quiz').some(q=>q.valide&&(q.leconIds||[]).includes('ref:'+id));
+/* Les contrôles de classe : notes chiffrées et évaluations par critère rangées sur les leçons du cahier. */
+const controlesClasse=()=>[...all('notes').map(n=>({intitule:n.intitule,date:n.date,preuves:preuvesNote(n)})),
+  ...all('lecons').flatMap(l=>(Array.isArray(l.evaluations)?l.evaluations:[]).map(e=>({intitule:e.intitule||l.titre,date:e.date||l.date,
+    preuves:(e.criteres||[]).flatMap(c=>(c.competences||[]).map(id=>({id,ok:c.valeur/(c.sur||4)})))})))];
+/* Une leçon du programme est faite quand un contrôle passé après son début porte sur ses objectifs (evaluations.js). */
+function controleCours(id){
+  const c=cours(id);if(!c||c.complement)return null;
+  const s=semainesDe(c.id);if(!s.length)return null;
+  return controleLecon(c.objectifs.filter(COMP),controlesClasse(),lundisClasse()[Math.min(...s)-1]||null);
+}
+function tagFaite(id,style=''){
+  if(revValidee(id))return `<span class="tag"${style}>révisée ✓</span>`;
+  const k=controleCours(id);
+  return k?`<span class="tag"${style} title="${esc(`${k.intitule||'Contrôle'} du ${shortDate(k.date)}`)}">faite ✓ contrôle réussi</span>`:'';
+}
 function itemCours(x){
   const c=cours(x.id);if(!c)return '';const best=quizRef(c.id);
-  return `<div class="item clickable" data-act="cours" data-id="${esc(c.id)}"><div class="grow"><div class="t">${esc(c.titre)}</div><div class="small muted row" style="gap:6px">${mchip(c.matiere)}${x.revision?'<span class="tag">révision</span>':''}${c.complement?'<span class="tag">pour aller plus loin</span>':''}${revValidee(c.id)?'<span class="tag">révisée ✓</span>':''}${best!==null&&all('quiz').some(q=>q.termine&&!q.valide&&(q.leconIds||[]).includes('ref:'+c.id))?`<span>meilleur quiz ${Math.round(best*100)} %</span>`:''}</div></div>
+  return `<div class="item clickable" data-act="cours" data-id="${esc(c.id)}"><div class="grow"><div class="t">${esc(c.titre)}</div><div class="small muted row" style="gap:6px">${mchip(c.matiere)}${x.revision?'<span class="tag">révision</span>':''}${c.complement?'<span class="tag">pour aller plus loin</span>':''}${tagFaite(c.id)}${best!==null&&all('quiz').some(q=>q.termine&&!q.valide&&(q.leconIds||[]).includes('ref:'+c.id))?`<span>meilleur quiz ${Math.round(best*100)} %</span>`:''}</div></div>
     ${sample?`<button class="btn small" data-act="quiz-lecon" data-id="ref:${esc(c.id)}" data-niveau="normal">Quiz</button>`:''}<span aria-hidden="true">›</span></div>`;
 }
 function etatTravail(){
@@ -2737,7 +2752,7 @@ function vAnnee(){
   const sems=COURS.semaines.filter(s=>s.periode===p);
   const per=COURS.periodes[p-1]||{};
   const nbRef=Object.keys(COURS.lecons).length,nbTestees=Object.keys(COURS.lecons).filter(id=>quizRef(id)!==null).length;
-  return `<section class="card stack"><div class="sec-title"><h2>Mon année de CM1</h2><span class="small muted">${sd?`${sd.maintenant?'Semaine':'Reprise : semaine'} ${sd.n} sur ${COURS.semaines.length}`:''} · ${nbTestees}/${nbRef} leçons déjà testées en quiz</span></div>
+  return `<section class="card stack"><div class="sec-title"><h2>Mon année de CM1</h2><span class="small muted">${sd?`${sd.maintenant?'Semaine':'Reprise : semaine'} ${sd.n} sur ${COURS.semaines.length}`:''} · ${nbTestees}/${nbRef} leçons déjà faites ou testées en quiz</span></div>
     <p class="small muted">Toutes les leçons du CM1, rangées semaine par semaine. C'est une prévision : la maîtresse peut avancer à un autre rythme. Ouvre une leçon pour la relire, faire les exercices et un quiz.</p>
     <div class="matpick">${COURS.periodes.map(x=>`<button class="btn" style="--m:var(--accent)" data-act="periode" data-v="${x.n}" aria-pressed="${x.n===p}">Période ${x.n}</button>`).join('')}</div>
   </section>
@@ -2756,7 +2771,7 @@ function vCours(){
   return `<div class="row"><button class="btn ghost" data-act="tab" data-v="annee">‹ Mon année</button></div>
   <article class="fiche"><div class="stack">
     <div class="row">${mchip(c.matiere)}${sems.length?`<span class="small muted">Semaine${sems.length>1?'s':''} ${sems.join(', ')}</span>`:''}${c.complement?'<span class="tag">pour aller plus loin</span>':''}</div>
-    <h2>${esc(c.titre)}</h2>${revValidee(c.id)?'<span class="tag" style="align-self:flex-start">révisée ✓</span>':''}
+    <h2>${esc(c.titre)}</h2>${tagFaite(c.id,' style="align-self:flex-start"')}
     <div class="md">${c.html}</div>
     ${c.objectifs.filter(COMP).length?`<div class="small"><strong>Objectifs du programme travaillés :</strong><div class="links">${c.objectifs.filter(COMP).map(id=>`<button class="lchip" data-act="prog-mat" data-v="${COMP(id).m}">${esc(COMP(id).t)}</button>`).join('')}</div></div>`:''}
     ${cahier.length?`<div class="small"><strong>Dans mon cahier sur le même sujet :</strong><div class="links">${cahier.map(l=>`<button class="lchip" data-act="lecon" data-id="${l.id}">${esc(l.titre)}</button>`).join('')}</div></div>`:''}

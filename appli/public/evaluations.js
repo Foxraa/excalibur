@@ -53,6 +53,20 @@
       .sort((a,b)=>String(b.date).localeCompare(String(a.date)));
   }
 
+  /* Un contrôle passé marque « faite » une leçon du programme qui porte sur les mêmes objectifs.
+     controles : [{intitule, date, preuves:[{id, ok}]}] (notes chiffrées et évaluations par critère).
+     On garde le contrôle le plus récent qui touche un objectif de la leçon, à partir de la date où la leçon commence (debut).
+     Il compte s'il n'y a pas de vrai souci : aucun résultat sous la moitié sur ces objectifs (niveau 1 sur 4, moins de 10/20).
+     Rend {intitule, date} ou null. */
+  function controleLecon(objectifs,controles,debut){
+    const obj=new Set(objectifs||[]);
+    const vus=(Array.isArray(controles)?controles:[]).filter(c=>c&&DATE.test(c.date||'')&&(!debut||c.date>=debut))
+      .map(c=>({c,p:(c.preuves||[]).filter(x=>obj.has(x.id))})).filter(x=>x.p.length)
+      .sort((a,b)=>String(b.c.date).localeCompare(String(a.c.date)));
+    const d=vus[0];
+    return d&&d.p.every(x=>x.ok>=.5)?{intitule:d.c.intitule||'',date:d.c.date}:null;
+  }
+
   const texteCriteres=n=>(n&&n.criteres||[]).map(c=>`${c.nom} ${String(c.valeur).replace('.',',')}`).join(' · ');
 
   global.normNote=normNote;
@@ -61,4 +75,5 @@
   global.preuvesLecon=preuvesLecon;
   global.ajouterEvaluation=ajouterEvaluation;
   global.evaluationsLecons=evaluationsLecons;
+  global.controleLecon=controleLecon;
 })(globalThis);

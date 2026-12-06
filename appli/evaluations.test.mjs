@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import "./public/evaluations.js";
 
-const { normNote, preuvesNote, texteCriteres, preuvesLecon, ajouterEvaluation, evaluationsLecons } = globalThis;
+const { normNote, preuvesNote, texteCriteres, preuvesLecon, ajouterEvaluation, evaluationsLecons, controleLecon } = globalThis;
 
 test("une note chiffrée reste telle quelle", () => {
   const n = normNote({ intitule: "Fractions", valeur: "15", sur: 20, date: "2026-11-02" });
@@ -65,4 +65,17 @@ test("« Mes notes » liste les évaluations de toutes les leçons, la plus réc
   assert.equal(e[1].valeur, 2);
   assert.equal(e[1].sur, 4);
   assert.deepEqual(evaluationsLecons(undefined), []);
+});
+
+test("un contrôle passé marque la leçon faite, sauf vrai souci sur ses objectifs", () => {
+  const ctl = (date, preuves) => ({ intitule: "Contrôle " + date, date, preuves });
+  const obj = ["fr-gn", "fr-sv"];
+  assert.deepEqual(controleLecon(obj, [ctl("2026-11-10", [{ id: "fr-gn", ok: .5 }, { id: "ma-x", ok: .25 }])]),
+    { intitule: "Contrôle 2026-11-10", date: "2026-11-10" }, "niveau 2 suffit ; un objectif d'une autre leçon ne compte pas");
+  assert.equal(controleLecon(obj, [ctl("2026-11-10", [{ id: "fr-sv", ok: .25 }])]), null, "niveau 1 : vrai souci");
+  assert.equal(controleLecon(obj, [ctl("2026-11-10", [{ id: "ma-x", ok: 1 }])]), null, "contrôle sur un autre sujet");
+  assert.equal(controleLecon(obj, [ctl("2026-11-10", [{ id: "fr-gn", ok: 1 }])], "2026-11-16"), null, "contrôle avant la leçon");
+  assert.equal(controleLecon(obj, [ctl("2026-11-10", [{ id: "fr-gn", ok: 1 }]), ctl("2026-11-20", [{ id: "fr-gn", ok: .4 }])]), null,
+    "le plus récent compte");
+  assert.equal(controleLecon(obj, [ctl("2026-11-20", [{ id: "fr-gn", ok: .4 }]), ctl("2026-11-24", [{ id: "fr-gn", ok: .75 }])]).date, "2026-11-24");
 });
