@@ -22,7 +22,7 @@
   // « Dans cette phrase, quel mot est un verbe ? » sans phrase : même défaut.
   const CETTE_PHRASE=/(?<!\p{L})dans cette phrase(?!\p{L})/iu;
   const annonceSansContenu=t=>(ANNONCE.test(t)||CETTE_PHRASE.test(t))&&!PHRASE.test(t)&&!/_{2,}/.test(t)&&!/[:?]\s*\S+(?:\s+\S+){2,}/.test(t)&&!/[«"“'‘*][^«»"“”'’*]+\s[^«»"“”'’*]+[»"”'’*]/.test(t);
-  const DOC_ABSENT=/(?<!\p{L})(?:dans|sur|d['’]apr[èe]s) (?:le|la|ce|cette|l['’])\s*(?:graphique|sch[ée]ma|carte|document|frise|diagramme|dessin|image|photo)(?!\p{L})/iu;
+  const DOC_ABSENT=/(?<!\p{L})(?:dans|sur|d['’]apr[èe]s) (?:le|la|ce|cette|l['’])\s*(?:graphique|sch[ée]ma|carte|document|frise|diagramme|dessin|image|photo|figure|croquis|illustration)s?(?!\p{L})/iu;
   const PIEGE=/\s*\(?\b(?:attention|pense bien)\b[^.!?)]*\bpi[èe]ge\b[^.!?)]*[.!?]?\)?/gi;
   const JUSTIFIER=/\s*\(?\b(?:explique|justifie)\b[^.!?)]*\b(?:choix|réponse|pourquoi)\b[^.!?)]*[.!?]?\)?/gi;
   const OUVERTE=/^(quels?|quelles?|combien|comment|pourquoi|où|ou\b|qui\b|que\b|qu['’]|à quoi|de quoi|dans quel|avec quoi|lequel|laquelle|lesquels|lesquelles)/i;
@@ -308,7 +308,7 @@
     // « Dans le graphique, la barre la plus haute… » : aucun graphique n'est affiché.
     if(!image&&DOC_ABSENT.test(t))return {refus:"la question parle d'un graphique, d'une carte ou d'un document qui n'est pas affiché : tout écrire avec des mots dans la question"};
     // Les photos sont des photos : « Sur cette carte, où est la légende ? » avec une photo de Marseille n'a pas de sens.
-    if(image&&/(?<!\p{L})(?:cette|la|sur la|une) (?:carte|plan|sch[ée]ma|graphique)(?!\p{L})/iu.test(t))return {refus:"l'image montrée est une photo, pas une carte ni un schéma : poser une question sur ce qu'on voit sur la photo"};
+    if(image&&/(?<!\p{L})(?:cette|la|sur la|une) (?:carte|plan|sch[ée]ma|graphique|figure)(?!\p{L})/iu.test(t))return {refus:"l'image montrée est une photo, pas une carte ni un schéma : poser une question sur ce qu'on voit sur la photo"};
     if(!image&&Array.isArray(x.choix)&&x.choix.some(c=>/(?<!\p{L})(?:photo|image)(?!\p{L})/iu.test(String(c))))return {refus:"les choix parlent de photos qui ne sont pas affichées : décrire avec des mots"};
     if(annonceSansContenu(t))return {refus:"la question parle de « la phrase suivante » sans l'écrire : citer la phrase entre « », ou, si les choix sont des phrases, demander « Dans quelle phrase… ? »"};
     {const h=heureIncoherente(x,t);if(h)return {refus:h}}

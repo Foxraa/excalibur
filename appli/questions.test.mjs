@@ -534,6 +534,10 @@ test("questions générées en masse : les défauts relevés sont refusés", () 
   assert.ok(q("Il ___ grand et il est fort comme son père depuis toujours.", ["est", "et"], 0, { matiere: "francais" }).question);
   // Graphique ou photo absents.
   assert.ok(c({ type: "vf", question: "Dans le graphique, la barre la plus haute représente 20 élèves.", bonne: true }, { matiere: "maths" }).refus);
+  // « Dans cette figure, comment s'appelle le point où les deux côtés se rencontrent ? » : aucune figure n'est dessinée.
+  assert.ok(q("Dans cette figure, comment s'appelle le point où les deux côtés de l'angle se rencontrent ?", ["Le sommet", "Le côté"], 0, { matiere: "maths" }).refus);
+  assert.ok(c({ type: "vf", question: "Sur la figure, l'angle est droit.", bonne: true }, { matiere: "maths" }).refus);
+  assert.ok(q("Comment s'appelle le point où les deux côtés d'un angle se rencontrent ?", ["Le sommet", "Le côté"], 0, { matiere: "maths" }).question);
   assert.ok(q("Dans quel paysage trouve-t-on des vignes ?", ["Sur la photo du pont", "Sur la photo de Marseille"], 0, { matiere: "geographie", photos: [] }).refus);
   assert.ok(c({ type: "qcm", question: "Sur cette carte, où se trouve la légende ?", image: "ville", choix: ["En haut", "En bas"], bonne: 0 }, { matiere: "geographie", photos: ["ville"] }).refus);
   // Réponse à taper trop longue.
