@@ -1131,7 +1131,7 @@ const routineDu=iso=>ROUTINE.filter(it=>iso<REGLES_JOURS||!horsRoutine(it.id,iso
 const quandDevoir=(pour,t)=>pour===t?"aujourd'hui":pour===addDays(t,1)?'demain':longDate(pour);
 const daysBetween=(a,b)=>Math.round((D(b)-D(a))/86400000);
 const norm=s=>String(s??'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9,.]+/g,' ').replace(/\b(le|la|les|l|un|une|des|du|de|d)\b/g,' ').replace(/\s+/g,' ').trim();
-const fmtN=n=>(Math.round(n*10)/10).toString().replace('.',',');
+const fmtN=n=>(Math.round(n*100)/100).toString().replace('.',',');
 const STAR='<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="var(--star)" d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z"/></svg>';
 const use=n=>(window.claude&&typeof window.claude.use==='function')?window.claude.use(n).catch(()=>null):Promise.resolve(null);
 
@@ -1384,7 +1384,8 @@ B) "devoirs" : tout ce qui est à faire pour un jour précis (agenda, cahier de 
 - "competences" : les objectifs du programme (liste plus bas) que le devoir fait travailler, 0 à 3 ; liste vide pour un objet à apporter ou un papier à signer.
 
 C) "notes" : une entrée par évaluation corrigée (une dictée bilan compte). Liste vide s'il n'y en a pas.
-- Note chiffrée (ex. 15/20, 8/10) : "valeur" et "sur", et "criteres": [].
+- Un seul niveau pour toute l'évaluation (1, 2, 3 ou 4, le cas habituel dans cette classe) : "valeur" = ce niveau, "sur": 4, et "criteres": [].
+- Note chiffrée sur un autre total (ex. 15/20, 8/10) : "valeur" et "sur" tels qu'ils sont écrits, et "criteres": [].
 - Évaluation notée par compétence ou par critère, avec un niveau à côté de chacun (souvent de 1 à 4, ex. « accord GN : 2 », « lexique : 1 ») : une ligne par critère dans "criteres", avec son "nom" court, sa "valeur" sur 4 et ses objectifs du programme. Des lettres ou des couleurs se convertissent : A ou vert = 4, B = 3, EA, ECA ou orange = 2, NA ou rouge = 1. Si un niveau est barré et remplacé, garde le dernier.
 - Fiche nationale « Évaluation Repères » (graphique en étoile, sans chiffres) : une ligne par compétence du graphique. La "valeur" vient de la place du point : sur le cercle extérieur (+++) = 4, sur le cercle du milieu (++) = 3, sur le cercle intérieur (+) = 2, plus près du centre = 1. Intitulé « Évaluation Repères CM1 · » suivi de la matière ; "date" : le 15 du mois écrit sur la fiche.
 - "date" : la date écrite sur la feuille (AAAA-MM-JJ), sinon null.
@@ -1915,7 +1916,7 @@ const BADGES=[
   {id:'b9',nom:'Bibliothèque de Merlin',desc:'20 leçons dans le cartable',test:()=>all('lecons').length>=20},
   {id:'b10',nom:'Code d\'honneur',desc:'5 routines complètes',test:()=>all('routine').filter(r=>routineDu(r.id).every(it=>r.items&&r.items[it.id])).length>=5},
   {id:'b11',nom:'Cœur de lion',desc:'Refaire un quiz raté et progresser',test:()=>{const by={};all('quiz').filter(q=>q.termine&&q.leconIds&&q.leconIds.length===1).sort((a,b)=>a.createdAt-b.createdAt).forEach(q=>{(by[q.leconIds[0]]=by[q.leconIds[0]]||[]).push(quizPct(q))});return Object.values(by).some(a=>a.length>1&&a[0]<.7&&Math.max(...a.slice(1))>a[0])}},
-  {id:'b12',nom:'Blason doré',desc:'Une note au-dessus de 16/20',test:()=>all('notes').some(n=>n.valeur/n.sur>=.8)},
+  {id:'b12',nom:'Blason doré',desc:'Une note de 4 sur 4',test:()=>all('notes').some(n=>n.valeur/n.sur>=.8)},
 ];
 function etatLecon(l){
   const qs=all('quiz').filter(q=>q.termine&&(q.leconIds||[]).includes(l.id));
@@ -2510,7 +2511,11 @@ function vVacances(){
 }
 
 /* ---- Matières ---- */
-function moyenne(notes){if(!notes.length)return null;return notes.reduce((s,n)=>s+20*n.valeur/n.sur,0)/notes.length}
+/* Le barème de la classe : la maîtresse note 1, 2, 3 ou 4 (4 = très bien acquis). Une note sur un autre total (ex. 15/20) est gardée telle quelle et convertie pour les moyennes et le graphique. */
+const BAREME=4;
+const NIVEAUX=[[4,'très bien acquis'],[3,'acquis'],[2,'en cours'],[1,'pas encore acquis']];
+const niveauOptions=v=>`<option value="">Choisis…</option>${NIVEAUX.map(([n,t])=>`<option value="${n}" ${n===v?'selected':''}>${n} · ${t}</option>`).join('')}`;
+function moyenne(notes){if(!notes.length)return null;return notes.reduce((s,n)=>s+BAREME*n.valeur/n.sur,0)/notes.length}
 function vMatieres(){
   const lec=all('lecons');
   if(state.chrono){
@@ -2521,13 +2526,13 @@ function vMatieres(){
   }
   return `<div class="sec-title"><h2>Mes matières</h2><div class="row"><button class="btn primary" data-act="chrono" data-v="0">Par matière</button><button class="btn" data-act="chrono" data-v="1">Chronologie</button></div></div>
   <div class="grid">${MATIERES.map(m=>{const ls=lec.filter(l=>l.matiere===m.id);const moy=moyenne(all('notes').filter(n=>n.matiere===m.id));const sues=ls.filter(l=>(etatLecon(l).best??0)>=.8).length;/* ce qui est su (80 % au meilleur quiz), plutôt que ce qui reste : moins décourageant */
-    return `<button class="card mcard" style="--m:${m.c}" data-ico="${MAT_ICO[m.id]||'📘'}" data-act="matiere" data-v="${m.id}"><h3>${esc(m.nom)}</h3><div class="k small"><span><b>${ls.length}</b> leçon${ls.length>1?'s':''}</span>${moy!==null?`<span>Moyenne <b>${fmtN(moy)}</b>/20</span>`:''}</div><span class="small muted">${ls.length?(sues===ls.length?'Tout est su ✓':sues?`✓ ${sues} déjà sue${sues>1?'s':''}`:'Fais un quiz pour commencer'):'Rien pour l\'instant'}</span></button>`}).join('')}</div>`;
+    return `<button class="card mcard" style="--m:${m.c}" data-ico="${MAT_ICO[m.id]||'📘'}" data-act="matiere" data-v="${m.id}"><h3>${esc(m.nom)}</h3><div class="k small"><span><b>${ls.length}</b> leçon${ls.length>1?'s':''}</span>${moy!==null?`<span>Moyenne <b>${fmtN(moy)}</b>/${BAREME}</span>`:''}</div><span class="small muted">${ls.length?(sues===ls.length?'Tout est su ✓':sues?`✓ ${sues} déjà sue${sues>1?'s':''}`:'Fais un quiz pour commencer'):'Rien pour l\'instant'}</span></button>`}).join('')}</div>`;
 }
 function itemLecon(l){const e=etatLecon(l);return `<div class="item clickable" data-act="lecon" data-id="${l.id}"><div class="grow"><div class="t">${esc(l.titre)}</div><div class="small muted">${mchip(l.matiere)} ${esc(shortDate(l.date))}${e.best!==null?` · meilleur quiz ${Math.round(e.best*100)} %`:''}${e.due?' · <strong style="color:var(--warn)">à réviser</strong>':''}</div></div><span aria-hidden="true">›</span></div>`}
 function vMatiere(){
   const m=M(state.param);const ls=all('lecons').filter(l=>l.matiere===m.id).sort((a,b)=>a.date<b.date?1:-1);const ns=all('notes').filter(n=>n.matiere===m.id).sort((a,b)=>a.date<b.date?1:-1);const moy=moyenne(ns);
   return `<button class="btn ghost" data-act="tab" data-v="matieres">‹ Toutes les matières</button>
-  <section class="card mhead" style="--m:${m.c}"><div class="sec-title"><h2>${esc(m.nom)}</h2>${moy!==null?`<span class="pill">Moyenne ${fmtN(moy)}/20</span>`:''}</div>
+  <section class="card mhead" style="--m:${m.c}"><div class="sec-title"><h2>${esc(m.nom)}</h2>${moy!==null?`<span class="pill">Moyenne ${fmtN(moy)}/${BAREME}</span>`:''}</div>
     <div class="row" style="margin-top:12px">${ls.length?`<button class="btn primary" data-act="quiz-matiere" data-v="${m.id}" data-niveau="normal">Quiz de révision de la matière</button><button class="btn" data-act="quiz-matiere" data-v="${m.id}" data-niveau="defi">Mode défi</button>`:''}<button class="btn" data-act="tab" data-v="ajouter">Ajouter une leçon</button></div></section>
   <section class="card"><h3>Leçons (${ls.length})</h3><div class="stack">${ls.length?ls.map(itemLecon).join(''):`<div class="empty">Aucune leçon de ${esc(m.nom)} pour l'instant.</div>`}</div></section>
   ${ns.length?`<section class="card"><h3>Mes notes</h3><div class="stack">${ns.map(itemNote).join('')}</div></section>`:''}`;
@@ -2943,7 +2948,7 @@ function vApercu(){
       <p class="small">${esc(texteCriteres(n))}<br><span class="muted">Niveaux de 1 à 4 donnés par la maîtresse. Ils vont dans « Mes notes » et servent aussi à suivre le programme.</span></p>
     </section>`:`<section class="card stack"><label class="row" style="font-weight:700"><input type="checkbox" class="chk" name="kn${k}" checked> Ajouter la note dans « Mes notes »</label>
       <div class="form-grid"><label class="f">Intitulé<input type="text" name="nIntitule${k}" value="${esc(n.intitule)}" required></label><label class="f">Matière<select name="nMat${k}">${matOptions(n.matiere)}</select></label>
-      <label class="f">Note<input type="number" name="nVal${k}" value="${esc(n.valeur)}" min="0" step="0.25" required></label><label class="f">Sur<input type="number" name="nSur${k}" value="${esc(n.sur)}" min="1" required></label><label class="f">Date<input type="date" name="nDate${k}" value="${esc(n.date||(LL.length===1&&LL[0].date)||a.date)}"></label></div>
+      ${n.sur===BAREME?`<label class="f">Note<select name="nVal${k}" required>${niveauOptions(n.valeur)}</select></label>`:`<label class="f">Note<input type="number" name="nVal${k}" value="${esc(n.valeur)}" min="0" step="0.25" required></label><label class="f">Sur<input type="number" name="nSur${k}" value="${esc(n.sur)}" min="1" required></label>`}<label class="f">Date<input type="date" name="nDate${k}" value="${esc(n.date||(LL.length===1&&LL[0].date)||a.date)}"></label></div>
       ${n.commentaire?`<p class="small muted">${rich(n.commentaire)}</p>`:''}
     </section>`).join('')}
     ${L.length?`<section class="card stack"><h3>${L.length} devoir${L.length>1?'s':''} à noter</h3><p class="small muted">Vérifie chaque ligne (surtout la date) et décoche ce qui ne va pas.</p>
@@ -3031,9 +3036,9 @@ function enregistrerRes(fd){
     const cur=S.lecons.get(lec.id);
     put('lecons',lec.id,{...cur,evaluations:ajouterEvaluation(cur.evaluations,{intitule,date,criteres:n.criteres,createdAt:Date.now()})});nEv++;
     if(deja)return;const p=n.valeur/n.sur;gagne(ptsNote({valeur:n.valeur,sur:n.sur,createdAt:Date.now()}),p>=.8?'Superbe évaluation, bravo !':p>=.6?'Belle évaluation !':"Merci de l'avoir rentrée. On va travailler ça ensemble.")});
-  for(const {k} of NN){const val=Number(fd['nVal'+k]),sur=Number(fd['nSur'+k])||20;
+  for(const {k} of NN){const val=Number(fd['nVal'+k]),sur=Number(fd['nSur'+k])||BAREME;
     if(isNaN(val)||val<0||val>sur){toast(`La note doit être entre 0 et ${sur}.`);return}}
-  NN.forEach(({n,k})=>{const val=Number(fd['nVal'+k]),sur=Number(fd['nSur'+k])||20,m=fd['nMat'+k]||n.matiere,date=fd['nDate'+k]||a.date;
+  NN.forEach(({n,k})=>{const val=Number(fd['nVal'+k]),sur=Number(fd['nSur'+k])||BAREME,m=fd['nMat'+k]||n.matiere,date=fd['nDate'+k]||a.date;
     const lec=lecs.find(l=>l.matiere===m&&l.date===date)||lecs.find(l=>l.matiere===m)||(lecs.length===1?lecs[0]:null);
     // Les critères ne valent que pour la note telle que l'IA l'a lue : si la note est corrigée à la main, on ne les garde pas.
     put('notes',uid(),avecLien({intitule:fd['nIntitule'+k]||n.intitule,matiere:m,valeur:val,sur,date,commentaire:n.commentaire||'',createdAt:Date.now(),leconId:lec?lec.id:null},n.competences.length?n.competences:lec&&lec.competences));note++;
@@ -3278,12 +3283,12 @@ function itemEvaluation(e){return `<div class="item"><div class="grow"><div clas
   <div class="links"><button class="lchip" data-act="lecon" data-id="${esc(e.leconId)}">${esc(e.leconTitre)}</button></div></div></div>`}
 function chartNotes(ns){
   const s=ns.slice().sort((a,b)=>a.date<b.date?-1:1);if(s.length<2)return '';
-  const W=640,H=220,L=34,R=14,T=12,B=30;const x=i=>L+(W-L-R)*(s.length===1?.5:i/(s.length-1));const y=v=>T+(H-T-B)*(1-v/20);
-  const pts=s.map((n,i)=>[x(i),y(20*n.valeur/n.sur)]);
-  const grid=[0,5,10,15,20].map(v=>`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-dasharray="${v===10?'0':'3 4'}"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${v}</text>`).join('');
+  const W=640,H=220,L=34,R=14,T=12,B=30;const x=i=>L+(W-L-R)*(s.length===1?.5:i/(s.length-1));const y=v=>T+(H-T-B)*(1-v/BAREME);
+  const pts=s.map((n,i)=>[x(i),y(BAREME*n.valeur/n.sur)]);
+  const grid=[0,1,2,3,4].map(i=>i*BAREME/4).map(v=>`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-dasharray="${v===BAREME/2?'0':'3 4'}"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${v}</text>`).join('');
   const step=Math.ceil(s.length/8);
   const labels=s.map((n,i)=>i%step===0||i===s.length-1?`<text x="${x(i)}" y="${H-8}" text-anchor="middle">${esc(shortDate(n.date))}</text>`:'').join('');
-  return `<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Évolution des notes sur 20">${grid}<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round"/>${pts.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="${i===pts.length-1?6:4.5}" fill="${M(s[i].matiere).c}" stroke="var(--surface)" stroke-width="2"><title>${esc(s[i].intitule)} : ${fmtN(s[i].valeur)}/${s[i].sur}</title></circle>`).join('')}${labels}</svg></div>`;
+  return `<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Évolution des notes sur ${BAREME}">${grid}<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round"/>${pts.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="${i===pts.length-1?6:4.5}" fill="${M(s[i].matiere).c}" stroke="var(--surface)" stroke-width="2"><title>${esc(s[i].intitule)} : ${fmtN(s[i].valeur)}/${s[i].sur}</title></circle>`).join('')}${labels}</svg></div>`;
 }
 /* ---- Mes épées : une épée par jour travaillé, et un commentaire sur la dynamique ---- */
 function vEpees(){
@@ -3319,14 +3324,12 @@ function vNotes(){
   <section class="card"><h3>Ajouter une note</h3><form class="form-grid" data-form="note">
     <label class="f">Évaluation<input type="text" id="nt-int" name="intitule" placeholder="ex : dictée n°3" required></label>
     <label class="f">Matière<select id="nt-mat" name="matiere">${matOptions('francais')}</select></label>
-    <label class="f">Note<input type="number" id="nt-val" name="valeur" step="0.25" min="0" required></label>
-    <label class="f">Sur<input type="number" id="nt-sur" name="sur" value="20" min="1" required></label>
+    <label class="f">Note<select id="nt-val" name="valeur" required>${niveauOptions()}</select></label>
     <label class="f">Date<input type="date" id="nt-date" name="date" value="${TODAY()}"></label>
     <label class="f">Commentaire du maître<input type="text" id="nt-com" name="commentaire" placeholder="facultatif"></label>
-    <div><button class="btn primary">Enregistrer</button></div></form>
-    <p class="small muted" style="margin-top:8px">Si l'évaluation utilise des couleurs ou des lettres (acquis, en cours…), choisis par exemple « sur 4 » : 4 = très bien acquis, 1 = pas encore acquis.</p></section>
-  ${ns.length?`<div class="cols"><section class="card"><div class="sec-title"><h3>Ma progression</h3>${moy!==null?`<span class="pill">Moyenne générale ${fmtN(moy)}/20</span>`:''}</div>${chartNotes(ns)||'<p class="muted small">Le graphique apparaît à partir de 2 notes.</p>'}</section>
-  <section class="card"><h3>Par matière</h3><div class="tablewrap"><table class="t"><tr><th>Matière</th><th>Notes</th><th>Moyenne /20</th></tr>${par.map(o=>`<tr><td>${mchip(o.m.id)}</td><td>${o.ns.length}</td><td><b>${fmtN(moyenne(o.ns))}</b></td></tr>`).join('')}</table></div></section></div>
+    <div><button class="btn primary">Enregistrer</button></div></form></section>
+  ${ns.length?`<div class="cols"><section class="card"><div class="sec-title"><h3>Ma progression</h3>${moy!==null?`<span class="pill">Moyenne générale ${fmtN(moy)}/${BAREME}</span>`:''}</div>${chartNotes(ns)||'<p class="muted small">Le graphique apparaît à partir de 2 notes.</p>'}</section>
+  <section class="card"><h3>Par matière</h3><div class="tablewrap"><table class="t"><tr><th>Matière</th><th>Notes</th><th>Moyenne /${BAREME}</th></tr>${par.map(o=>`<tr><td>${mchip(o.m.id)}</td><td>${o.ns.length}</td><td><b>${fmtN(moyenne(o.ns))}</b></td></tr>`).join('')}</table></div></section></div>
   <section class="card stack"><h3>Toutes mes notes</h3>${ns.map(itemNote).join('')}</section>${secEv}`:secEv||`<div class="empty">Aucune note pour l'instant. Rentre ta prochaine évaluation : tu gagnes des étoiles à chaque fois, même pour une note difficile.</div>`}`;
 }
 
@@ -3923,7 +3926,7 @@ document.addEventListener('submit',async e=>{
   if(kind==='devoir'){const base=avecLien({titre:fd.titre,matiere:fd.matiere,type:fd.type,pour:fd.pour,fait:false,faitLe:null,createdAt:Date.now()});put('devoirs',uid(),base);
     if(fd.type==='Contrôle'&&fd.plan){planifierRevisions(base);toast('Contrôle noté, et tes révisions sont planifiées !')}else toast('Devoir noté.');
     f.reset();return}
-  if(kind==='note'){const val=Number(fd.valeur),sur=Number(fd.sur)||20;if(isNaN(val)||val<0||val>sur){toast(`La note doit être entre 0 et ${sur}.`);return}
+  if(kind==='note'){const val=Number(fd.valeur),sur=BAREME;if(!NIVEAUX.some(([n])=>n===val)){toast('Choisis une note : 1, 2, 3 ou 4.');return}
     put('notes',uid(),avecLien({intitule:fd.intitule,matiere:fd.matiere,valeur:val,sur,date:fd.date||TODAY(),commentaire:fd.commentaire||'',createdAt:Date.now()}));
     const p=val/sur;gagne(ptsNote({valeur:val,sur,createdAt:Date.now()}),p>=.8?'Superbe note, bravo !':p>=.6?'Belle note !':"Merci de l'avoir rentrée. On va travailler ça ensemble.");f.reset();return}
   // Le code parent est vérifié par le serveur, qui le garde haché : il n'arrive jamais dans la page.
