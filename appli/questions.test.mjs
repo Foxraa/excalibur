@@ -705,3 +705,33 @@ test("une figure de géométrie : seulement en maths, bien décrite et d'accord 
   // La relecture reçoit les mesures calculées.
   assert.match(globalThis.promptJuge(ok.question, "Mathématiques"), /angle BAD = 135° \(obtus/);
 });
+
+test("une notion de collège est refusée en maths, même si la réponse est juste", () => {
+  const { horsCM1 } = globalThis;
+  const M = { matiere: "maths", figures: true };
+  // Vue par l'enfant le 2026-12-10 : rien dans la question ne nomme Pythagore, seule l'explication le fait.
+  const x = { type: "courte", question: "Un élève trace deux segments qui partent d'un même point. Le premier segment mesure 6 cm, le deuxième mesure 8 cm. Les deux segments forment un angle droit. Quelle est la longueur, en centimètres, de la ligne droite qui relie les deux extrémités des segments ?",
+    reponses: ["10", "10 cm"], explication: "On utilise le théorème de Pythagore : le carré de cette longueur est égal à la somme des carrés des deux autres côtés." };
+  assert.match(c(x, M).refus, /CM1/);
+  assert.ok(horsCM1({ question: "Combien vaut 6² ?" }));
+  assert.ok(horsCM1({ question: "Calcule.", explication: "AB² = 36" }));
+  assert.ok(horsCM1({ question: "Quelle est la racine carrée de 49 ?" }));
+  assert.ok(horsCM1({ question: "Comment s'appelle le grand côté ?", choix: ["l'hypoténuse", "la base"] }));
+  // Ce qui est bien au programme du CM1.
+  assert.equal(horsCM1({ question: "Dans la table de Pythagore, quel nombre est au croisement de 6 et 8 ?" }), null);
+  assert.equal(horsCM1({ question: "Quelle est l'aire du rectangle ?", reponses: ["12 cm²", "12 m²"] }), null);
+  assert.equal(horsCM1({ question: "Un triangle rectangle a un angle droit. Combien a-t-il de côtés ?" }), null);
+  // Hors maths, « la puissance du seigneur » ou « le théorème » ne sont pas jugés ici.
+  assert.ok(c({ type: "vf", question: "Pythagore était un savant grec.", bonne: true }, { matiere: "histoire" }).question);
+});
+
+test("la relecture critique écarte une question qui n'est pas du niveau CM1", () => {
+  const { accordJuge, promptJuge } = globalThis;
+  const x = { type: "courte", question: "Quelle est la longueur de la diagonale ?", reponses: ["10"] };
+  assert.match(promptJuge(x, "Mathématiques"), /"niveauCM1"/);
+  const r = accordJuge(x, { exacte: true, reponsesFausses: [], comprehensible: true, niveauCM1: false });
+  assert.equal(r.ok, false);
+  assert.match(r.refus, /CM1/);
+  assert.equal(accordJuge(x, { exacte: true, reponsesFausses: [], comprehensible: true, niveauCM1: true }).ok, true);
+  assert.equal(accordJuge(x, { exacte: true, reponsesFausses: [], comprehensible: true }).ok, true);
+});

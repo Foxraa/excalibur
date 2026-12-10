@@ -291,8 +291,20 @@
     if(phraseInutile(t,ch[b].t))return {refus:REFUS_PHRASE};
     return {question:{...x,question:aTrou(t,ch[b].t)||t,choix:ch.map(c=>c.t),bonne:b}};
   }
+  // Une question de collège peut être exacte et claire (un triangle de 6 et 8 cm : 10 cm, par Pythagore) : les autres
+  // contrôles la laissent passer. La notion se trahit souvent dans l'explication, on regarde donc tout le texte.
+  // Au CM1 restent permis la « table de Pythagore » (les multiplications) et les cm², m².
+  const NOTION_COLLEGE=/(?<!tables? de )(?<!\p{L})pythagore(?!\p{L})|(?<!\p{L})(?:hypot[ée]nuses?|th[ée]or[èe]mes?|racines? carr[ée]es?|trigonom[ée]trie|cosinus|sinus|[ée]quations?|nombres? (?:n[ée]gatifs?|relatifs?))(?!\p{L})|\d\s*au (?:carr[ée]|cube)(?!\p{L})|[\d)]\s*[²³]|π/iu;
+  const LONGUEUR_CARREE=/(?<!\p{L})\p{Lu}{2}\s*²/u; // « AB² », sans confondre avec « cm² »
+  function horsCM1(x){
+    const liste=v=>Array.isArray(v)?v:[];
+    const m=[x?.question,...liste(x?.choix),...liste(x?.reponses),x?.calcul,x?.explication,x?.indice].map(s=>String(s??'')).map(s=>s.match(NOTION_COLLEGE)||s.match(LONGUEUR_CARREE)).find(Boolean);
+    return m?`« ${m[0].trim()} » est une notion de collège, pas de CM1 : poser une question qui se résout avec ce qu'un élève de CM1 a appris`:null;
+  }
+  global.horsCM1=horsCM1;
   // Une figure de géométrie (x.figure, voir figures.js) : seulement en maths. Elle est relue, puis comparée à la question.
   function controlerQuestion(x,ctx={}){
+    if(ctx.matiere==='maths'){const h=horsCM1(x);if(h)return {refus:h}}
     const F=global.FIGURES;
     if(x.figure==null||x.figure===''||x.figure===false){const {figure,...sans}=x;return controlerTexte(sans,ctx)}
     if(!ctx.figures||!F)return {refus:"aucune figure ne peut être dessinée dans cette matière : décrire avec des mots"};
@@ -532,14 +544,16 @@ Vérifie :
 1. La réponse prévue est-elle exacte (faits, dates, règles, calculs) ?
 ${x.type==='qcm'?"2. Un autre choix est-il juste lui aussi, ou défendable par un enfant qui connaît sa leçon ?":x.type==='courte'?"2. Parmi les réponses acceptées, lesquelles sont fausses ou ne répondent pas à la question ?":"2. L'affirmation est-elle vraie ou fausse sans ambiguïté ?"}
 3. La question se comprend-elle seule, sans image, texte, tableau ou carte qui ne serait pas écrit dedans ?${x.figure?" La figure décrite est bien montrée à l'élève : il la voit, avec le nom des points.":''}
+4. Est-elle du niveau CM1 (9-10 ans) ? Cherche la méthode qu'il faut pour trouver la réponse : si elle s'apprend seulement plus tard (CM2, collège), "niveauCM1" vaut false, même si la réponse est exacte. Exemples : calculer le troisième côté d'un triangle rectangle, ou un angle d'un triangle avec la somme de 180°. Une question difficile qui se résout avec des notions de CM1 vaut true.
 
-Réponds uniquement en JSON, sans rien avant ni après : {"raisonnement":"3 phrases au plus","exacte":true,${x.type==='qcm'?'"autreJuste":"le texte exact d\'un autre choix juste, ou \\"\\"",':''}${x.type==='courte'?'"reponsesFausses":["réponses acceptées qui sont fausses"],':''}"comprehensible":true}`;
+Réponds uniquement en JSON, sans rien avant ni après : {"raisonnement":"3 phrases au plus","exacte":true,${x.type==='qcm'?'"autreJuste":"le texte exact d\'un autre choix juste, ou \\"\\"",':''}${x.type==='courte'?'"reponsesFausses":["réponses acceptées qui sont fausses"],':''}"comprehensible":true,"niveauCM1":true}`;
   }
   // {ok:true, reponses?} : gardée (les variantes fausses retirées) ; {ok:false, refus} : écartée ; null : pas de réponse lisible.
   function accordJuge(x,r){
     if(!r||typeof r!=='object'||!('exacte' in r))return null;
     if(r.exacte===false||r.exacte==='false')return {ok:false,refus:'la réponse prévue est fausse'+(r.raisonnement?` : ${String(r.raisonnement).slice(0,160)}`:'')};
     if(r.comprehensible===false||r.comprehensible==='false')return {ok:false,refus:"la question ne se comprend pas seule : il manque quelque chose (image, texte, tableau) ou elle est ambiguë"};
+    if(r.niveauCM1===false||r.niveauCM1==='false')return {ok:false,refus:"la question n'est pas du niveau CM1 : elle demande une notion apprise plus tard"+(r.raisonnement?` (${String(r.raisonnement).slice(0,160)})`:'')};
     if(x.type==='qcm'){
       const autre=propre(r.autreJuste);
       const j=autre?x.choix.findIndex(c=>propre(c)===autre):-1;
