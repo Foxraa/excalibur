@@ -3295,13 +3295,13 @@ function vEpees(){
   :`<div class="empty">${noteDuJour(all('quiz'),TODAY())?`${esc(arme.ton[0].toUpperCase()+arme.ton.slice(1))} arrive ici ce soir à 18 h.`:`Ton premier quiz forgera ${arme.feminin?'ta première':'ton premier'} ${esc(nom)}.`}</div>`}`;
 }
 /* Le choix du monde (l'habillage) et du clair / sombre appartient à l'enfant : il change le vocabulaire, les niveaux, l'objet du jour et les couleurs. */
-/* Les mondes fermés ont leur nom flouté pour garder la surprise ; le prochain à s'ouvrir l'est un peu moins. */
+/* Les mondes fermés ont leur nom flouté pour garder la surprise ; le prochain à s'ouvrir l'est un peu moins. Rangés par seuil d'étoiles, pas dans l'ordre de SKINS. */
 function vMondes(){
   const b=bilan(),et=b.total,proch=prochainMonde(et),fr=n=>n.toLocaleString('fr-FR');
   const flou=id=>`<span style="filter:blur(${proch&&proch.id===id?3.5:7}px);user-select:none" aria-hidden="true">${esc(SKINS[id].nom)}</span>`;
   return `<h2>Mon monde</h2>
   <section class="card stack"><p>Choisis le monde dans lequel tu veux apprendre. Tes étoiles et tes progrès restent les mêmes.</p>
-  <div class="row">${Object.entries(SKINS).map(([id,k])=>mondeOuvert(id,et)||skinId()===id
+  <div class="row">${Object.entries(SKINS).sort(([a],[b])=>(SEUILS_MONDES[a]??0)-(SEUILS_MONDES[b]??0)).map(([id,k])=>mondeOuvert(id,et)||skinId()===id
     ?`<button class="btn ${skinId()===id?'primary':''}" data-act="skin" data-v="${id}" aria-pressed="${skinId()===id}">${k.ico} ${esc(k.nom)}</button>`
     :`<button class="btn" disabled title="S'ouvre à ${SEUILS_MONDES[id].toLocaleString('fr-FR')} étoiles gagnées" aria-label="Monde mystère">🔒 ${flou(id)}</button>`).join('')}</div>
   <p class="small muted">⭐ Depuis le début, tu as gagné ${fr(et)} ★${b.spent?` : tu en as dépensé ${fr(b.spent)} au trésor, il t'en reste ${fr(b.solde)}. Les étoiles dépensées comptent quand même pour ouvrir les mondes !`:'.'}</p>
