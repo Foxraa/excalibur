@@ -45,7 +45,7 @@ Ollama sur un autre ordinateur de la maison n'est plus proposé, ni dans l'espac
 - **Aujourd'hui** (ou **Mes vacances** pendant les vacances) : une seule mission du jour. C'est d'abord un devoir qui presse (en retard, pour aujourd'hui ou pour demain ; le mercredi, ceux de jeudi et de vendredi aussi ; le samedi et le dimanche, ceux de lundi et de mardi aussi). Les jours de classe sans devoir, c'est un défi éclair pour réviser les bases : les tables le lundi, l'orthographe le jeudi. Aux tables, chaque calcul a une limite de temps, qui dépend de la période de l'année et de la difficulté du calcul (la grille est dans `public/tables.js`). Ensuite vient une leçon à réviser, un point à retravailler ou la leçon de la semaine. Le mardi et le vendredi soir sont des soirées de pause : sans devoir qui presse, la mission est « Soirée tranquille », et l'enfant peut en demander une quand même. Une soirée de pause sans travail ne casse pas la série de jours. On trouve aussi le « code du chevalier » (son nom suit l'habillage), c'est-à-dire la routine du soir : pas de ligne cartable le mardi, le vendredi et le samedi, pas de ligne devoirs le mardi et le vendredi, et les étoiles se gagnent en cochant les lignes du jour. L'astuce d'organisation, juste en dessous, suit le même rythme : celle du repos les soirées de pause, jamais celle du cartable les soirs sans cartable.
 - **Apprendre** :
   - *Mes leçons* : ce qu'il a fait en classe, rangé par matière. Le bouton « 📷 Ajouter une photo », en bas à droite, transforme une photo du cahier en fiche reliée aux objectifs du programme.
-  - *Mon année* : les 88 leçons du dossier `programme_cm1`, semaine par semaine selon `programme_cm1/10_Progression_annuelle.md`. Pour déplacer une leçon, déplacer sa ligne dans ce fichier, puis recharger la page.
+  - *Mon année* : les 88 leçons du dossier `programme_cm1`, semaine par semaine selon `programme_cm1/10_Progression_annuelle.md`. Pour déplacer une leçon, déplacer sa ligne dans ce fichier, puis recharger la page. Sur la page d'une leçon, « Clore la leçon » lance un quiz de 8 questions : avec 7 bonnes réponses ou plus, la leçon est marquée « leçon close ✓ ». Les leçons du cahier n'ont pas de bouton : elles se closent toutes seules avec la leçon du programme qui partage le plus d'objectifs avec elles (`cahier.js`), et ne reviennent alors plus en révision. Un parent peut clore une leçon du programme sans quiz, ou la rouvrir : espace parents, page **Leçons**.
 - **Devoirs** : « Scanner mon agenda » relève les devoirs sur une photo de l'agenda, et on vérifie la liste avant de l'ajouter. Pour un contrôle, les révisions J-3, J-2 et J-1 se planifient toutes seules.
 - **Mon trésor** :
   - *Mes étoiles* : les récompenses et les badges ;
@@ -79,7 +79,7 @@ Chaque habillage existe en clair et en sombre. Dans les réglages, « Couleurs �
 
 ## Les étoiles
 
-+1 par bonne réponse, +5 par chose finie, ×2 sans faute, +4 pour 10 ou 11 sur 12 au défi des tables. On gagne moitié moins pour un quiz Facile, les tables de 2, 5 ou 10, ou un quiz déjà réussi dans la semaine (le quart si déjà réussi deux fois).
++1 par bonne réponse, +5 par chose finie, ×2 sans faute, +4 pour 10 ou 11 sur 12 au défi des tables. On gagne moitié moins pour un quiz Facile, les tables de 2, 5 ou 10, ou un quiz déjà réussi dans la semaine (le quart si déjà réussi deux fois). Le quiz pour clore une leçon rapporte 5 étoiles s'il est réussi, 1 sinon, quel que soit le score.
 
 ## Les couleurs de l'épée
 
@@ -91,7 +91,7 @@ Il est gardé haché par le serveur. On ne peut donc pas le lire dans la page, m
 
 Le bon code ouvre une session de 15 minutes, comptées depuis la dernière action. Le serveur la reconnaît à un jeton que la page garde en mémoire. Elle se ferme quand on quitte l'espace parents, au bout de 15 minutes sans rien faire, ou si le serveur redémarre : la page redemande alors le code. Tant que la session est ouverte, rien d'autre n'est demandé.
 
-Sans session, le serveur refuse ce qui relève des parents : les récompenses, la validation des demandes, les réglages, le programme, et le réglage de l'IA. Les données de l'enfant (leçons, quiz, notes) restent libres. Tant qu'aucun code n'existe, tout est permis.
+Sans session, le serveur refuse ce qui relève des parents : les récompenses, la validation des demandes, la clôture d'une leçon sans quiz, les réglages, le programme, et le réglage de l'IA. Les données de l'enfant (leçons, quiz, notes) restent libres. Tant qu'aucun code n'existe, tout est permis.
 
 ## Les calculs des quiz
 

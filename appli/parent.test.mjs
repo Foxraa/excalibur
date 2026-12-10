@@ -171,3 +171,14 @@ test("l'enfant peut changer seulement son monde et le clair / sombre dans config
   assert.equal(a({ col: "config", id: "main", existant, data: { ...existant, theme: "sombre" } }), null);
   assert.equal(a({ col: "config", id: "main", existant, data: { ...existant, theme: 3 } }), "parent");
 });
+
+test("une leçon close sans quiz : seulement avec le code parent", () => {
+  const close = { leconIds: ["l"], score: 0, total: 0, etoiles: 0, termine: false, valide: true, cloture: true };
+  assert.equal(a({ col: "quiz", id: "q", data: close }), "parent");
+  assert.equal(a({ col: "quiz", id: "q", existant: close, data: { ...close, valide: false } }), "parent");
+  assert.equal(a({ col: "quiz", id: "q", existant: close, suppression: true }), "parent");
+  assert.equal(a({ col: "quiz", id: "q", data: close, parent: true }), null);
+  assert.equal(a({ col: "quiz", id: "q", existant: close, suppression: true, parent: true }), null);
+  // Le quiz de clôture de l'enfant, lui, reste libre.
+  assert.equal(a({ col: "quiz", id: "q", data: { score: 7, total: 8, etoiles: 12, termine: true, cloture: true } }), null);
+});

@@ -53,6 +53,21 @@
       .sort((a,b)=>String(b.date).localeCompare(String(a.date)));
   }
 
+  /* Pour les blasons : les 4 sur 4 parmi des notes et des évaluations ({valeur, sur, date, createdAt, matiere}), dans l'ordre des dates.
+     serie : le plus grand nombre de 4 sur 4 d'affilée, même si la série est finie ; total ; matieres : combien de matières en ont un ;
+     remontee : un 4 sur 4 obtenu après un résultat de 2 sur 4 ou moins dans la même matière. Une évaluation vaut 4 si tous ses critères sont à 4. */
+  function palmaresNotes(notes){
+    const ns=(Array.isArray(notes)?notes:[]).filter(n=>n&&n.sur>0)
+      .sort((a,b)=>String(a.date).localeCompare(String(b.date))||(a.createdAt||0)-(b.createdAt||0));
+    const matieres=new Set(),basses=new Set();let serie=0,cours=0,total=0,remontee=false;
+    for(const n of ns){
+      const p=n.valeur/n.sur;
+      if(p>=.999){total++;cours++;serie=Math.max(serie,cours);matieres.add(n.matiere);if(basses.has(n.matiere))remontee=true}
+      else{cours=0;if(p<=.5)basses.add(n.matiere)}
+    }
+    return {serie,total,matieres:matieres.size,remontee};
+  }
+
   /* Un contrôle passé marque « faite » une leçon du programme qui porte sur les mêmes objectifs.
      controles : [{intitule, date, preuves:[{id, ok}]}] (notes chiffrées et évaluations par critère).
      On garde le contrôle le plus récent qui touche un objectif de la leçon, à partir de la date où la leçon commence (debut).
@@ -75,5 +90,6 @@
   global.preuvesLecon=preuvesLecon;
   global.ajouterEvaluation=ajouterEvaluation;
   global.evaluationsLecons=evaluationsLecons;
+  global.palmaresNotes=palmaresNotes;
   global.controleLecon=controleLecon;
 })(globalThis);

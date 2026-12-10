@@ -101,6 +101,110 @@ test("parcours d'un cartable neuf", async ({ page }) => {
     await expect(page.getByPlaceholder("Code parent")).toBeVisible();
   });
 
+  await test.step("clore une leçon du programme avec un quiz", async () => {
+    const clotures = async () => Object.values((await (await page.request.get("/api/db")).json()).quiz).filter(q => q.cloture).length;
+    const jouer = async bonnes => {
+      await page.locator('[data-act="quiz-go"]').first().click();
+      for (let i = 0; i < 8; i++) {
+        await page.getByRole("button", { name: i < bonnes ? "Vrai" : "Faux", exact: true }).click();
+        await page.locator('[data-act="suivant"]').click();
+      }
+      await expect(page.getByText(`${bonnes}/8`)).toBeVisible();
+    };
+    await page.getByRole("button", { name: "Apprendre", exact: true }).click();
+    await page.getByRole("button", { name: /Mon année/ }).first().click();
+    await page.locator('[data-act="cours"]').first().click();
+    const titre = await page.locator("article.fiche h2").first().innerText();
+    await page.getByRole("button", { name: "Clore la leçon" }).click();
+    const depart = await etoiles();
+    // 6 sur 8 ne suffit pas : la leçon reste ouverte et on peut réessayer.
+    await jouer(6);
+    await expect(page.getByText(/Pas encore close/)).toBeVisible();
+    expect(await clotures()).toBe(0);
+    await expect.poll(etoiles).toBe(depart + 1);
+    await page.getByRole("button", { name: "Réessayer de clore" }).click();
+    await jouer(7);
+    await expect(page.getByText("Leçon close ✓")).toBeVisible();
+    await expect.poll(clotures).toBe(1);
+    await expect.poll(etoiles).toBe(depart + 6);
+    await page.getByRole("button", { name: "Relire la leçon" }).click();
+    await expect(page.locator("article.fiche h2").first()).toHaveText(titre);
+    await expect(page.getByText("leçon close ✓", { exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Clore la leçon" })).toHaveCount(0);
+
+    // Depuis la liste de « Mon année » aussi ; les leçons du cahier, elles, ne se closent pas.
+    await page.getByRole("button", { name: "Apprendre", exact: true }).click();
+    await page.getByRole("button", { name: /Mon année/ }).first().click();
+    await page.locator('[data-act="cours"] [data-act="quiz-cloture"][data-id^="ref:francais/"]').first().click();
+    await jouer(8);
+    await expect.poll(clotures).toBe(2);
+    await expect.poll(etoiles).toBe(depart + 11);
+    await page.request.put("/api/db/lecons/cahier-test", { data: { titre: "Les accords du cahier", matiere: "francais", date: "2026-11-16",
+      resume: "Le verbe s'accorde avec son sujet.", cours: {}, exercices: [], pointsFaibles: [], competences: [], createdAt: 1 } });
+    await page.request.put("/api/db/lecons/cahier-lie", { data: { titre: "Les types de phrases (cahier)", matiere: "francais", date: "2026-11-16",
+      resume: "", cours: {}, exercices: [], pointsFaibles: [], competences: ["francais-5-1", "francais-5-2", "francais-5-3"], createdAt: 3 } });
+    await page.reload();
+    await page.getByRole("button", { name: "Apprendre", exact: true }).click();
+    await page.locator('[data-act="matiere"][data-v="francais"]').first().click();
+    const ligne = page.locator('[data-act="lecon"][data-id="cahier-test"]');
+    await expect(ligne).toContainText("à réviser");
+    await expect(ligne.getByRole("button", { name: /^Clore/ })).toHaveCount(0);
+    await ligne.click();
+    await expect(page.getByRole("button", { name: "Normal (8 questions)" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Clore la leçon" })).toHaveCount(0);
+  });
+
+  await test.step("un parent clôt une leçon sans quiz, puis la rouvre", async () => {
+    const quiz = async () => Object.values((await (await page.request.get("/api/db")).json()).quiz).filter(q => q.cloture);
+    const closes = async () => (await quiz()).filter(q => q.valide).length;
+    const avant = await etoiles();
+    await page.getByRole("button", { name: "Mon trésor", exact: true }).click();
+    await page.getByRole("button", { name: "🔒 Espace parents" }).click();
+    await page.getByPlaceholder("Code parent").fill(CODE);
+    await page.getByRole("button", { name: "Ouvrir" }).click();
+    await page.getByRole("button", { name: "📚 Leçons" }).click();
+    await page.locator("#clore-francais > summary").click();
+    const clore = page.locator('#clore-francais [data-act="lecon-clore"]').last(), id = await clore.getAttribute("data-id");
+    await clore.click();
+    await expect.poll(closes).toBe(1);
+    const rouvrir = page.locator(`[data-act="lecon-rouvrir"][data-id="${id}"]`);
+    await expect(rouvrir).toBeVisible(); // la liste reste dépliée
+    expect(await etoiles()).toBe(avant);
+    await rouvrir.click();
+    await expect.poll(closes).toBe(0);
+    await expect(page.locator(`[data-act="lecon-clore"][data-id="${id}"]`)).toBeVisible();
+
+    // Une leçon du cahier suit sa leçon du programme : close avec elle, rouverte avec elle.
+    const gram1 = '[data-id^="ref:francais/GRAM1_"]', cahier = page.locator('[data-act="lecon"][data-id="cahier-lie"]');
+    const voirCahier = async () => {
+      await page.getByRole("button", { name: "Apprendre", exact: true }).click();
+      await page.locator('[data-act="matiere"][data-v="francais"]').first().click();
+    };
+    const voirParents = async () => {
+      await page.getByRole("button", { name: "Mon trésor", exact: true }).click();
+      await page.getByRole("button", { name: "🔒 Espace parents" }).click();
+    };
+    await voirCahier();
+    await expect(cahier).toContainText("à réviser");
+    await voirParents();
+    await page.locator(`[data-act="lecon-clore"]${gram1}`).click();
+    await voirCahier();
+    await expect(cahier).toContainText("leçon close ✓");
+    await expect(cahier).not.toContainText("à réviser");
+    await voirParents();
+    await page.locator(`[data-act="lecon-rouvrir"]${gram1}`).click();
+    await voirCahier();
+    await expect(cahier).toContainText("à réviser");
+    await voirParents();
+
+    // Une leçon close par l'enfant se rouvre aussi : son quiz et ses étoiles restent.
+    const faite = (await quiz())[0].leconIds[0], mat = (await quiz())[0].matiere;
+    if (mat !== "francais") await page.locator(`#clore-${mat} > summary`).click();
+    await page.locator(`[data-act="lecon-rouvrir"][data-id="${faite}"]`).click();
+    await expect.poll(async () => (await quiz()).length).toBe(1);
+    expect(await etoiles()).toBe(avant);
+  });
+
   expect(erreurs).toEqual([]);
   expect(ia.inconnus).toEqual([]);
 });

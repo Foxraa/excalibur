@@ -71,6 +71,8 @@ export function autorise({ col, id, data, existant, parent, pinDefini, recompens
   if (!pinDefini) return null;
   if (col === "config" && id === "pin") return "parent";
   if (parent) return null;
+  // Leçon validée ou close par un parent, sans quiz : l'enfant ne peut ni l'écrire, ni la changer, ni l'effacer.
+  if (col === "quiz" && (data?.valide || existant?.valide)) return "parent";
   if (col === "recompenses" || col === "programme" || col === "signalements") return "parent";
   if (col === "config" && id === "main") return seulApparenceChange(data, existant) ? null : "parent";
   if (col === "achats") {

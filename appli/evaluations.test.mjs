@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import "./public/evaluations.js";
 
-const { normNote, preuvesNote, texteCriteres, preuvesLecon, ajouterEvaluation, evaluationsLecons, controleLecon } = globalThis;
+const { normNote, preuvesNote, texteCriteres, preuvesLecon, ajouterEvaluation, evaluationsLecons, controleLecon, palmaresNotes } = globalThis;
 
 test("une note chiffrée reste telle quelle", () => {
   const n = normNote({ intitule: "Fractions", valeur: "15", sur: 20, date: "2026-11-02" });
@@ -78,4 +78,29 @@ test("un contrôle passé marque la leçon faite, sauf vrai souci sur ses object
   assert.equal(controleLecon(obj, [ctl("2026-11-10", [{ id: "fr-gn", ok: 1 }]), ctl("2026-11-20", [{ id: "fr-gn", ok: .4 }])]), null,
     "le plus récent compte");
   assert.equal(controleLecon(obj, [ctl("2026-11-20", [{ id: "fr-gn", ok: .4 }]), ctl("2026-11-24", [{ id: "fr-gn", ok: .75 }])]).date, "2026-11-24");
+});
+
+const n4 = (valeur, date, matiere = "francais", sur = 4, createdAt = 0) => ({ valeur, sur, date, matiere, createdAt });
+
+test("palmaresNotes : cinq 4 sur 4 d'affilée, et la série reste gagnée après une note plus basse", () => {
+  const cinq = [1, 2, 3, 4, 5].map(j => n4(4, `2026-12-0${j}`));
+  assert.equal(palmaresNotes(cinq.slice(0, 4)).serie, 4);
+  assert.equal(palmaresNotes(cinq).serie, 5);
+  assert.equal(palmaresNotes([...cinq, n4(2, "2026-12-09")]).serie, 5);
+});
+
+test("palmaresNotes : un 3 au milieu coupe la série, quel que soit l'ordre de saisie", () => {
+  const p = palmaresNotes([n4(4, "2026-12-04"), n4(4, "2026-12-01"), n4(3, "2026-12-03"), n4(4, "2026-12-02"), n4(4, "2026-12-05")]);
+  assert.deepEqual([p.serie, p.total], [2, 4]);
+  // Le même jour, c'est l'ordre d'ajout qui compte.
+  assert.equal(palmaresNotes([n4(4, "2026-12-01", "maths", 4, 3), n4(3, "2026-12-01", "maths", 4, 1), n4(4, "2026-12-01", "maths", 4, 2)]).serie, 2);
+});
+
+test("palmaresNotes : matières et remontée dans la même matière", () => {
+  const p = l => palmaresNotes(l);
+  assert.equal(p([n4(4, "2026-12-01"), n4(4, "2026-12-02", "maths"), n4(20, "2026-12-03", "histoire", 20)]).matieres, 3);
+  assert.equal(p([n4(2, "2026-12-01"), n4(4, "2026-12-02")]).remontee, true);
+  assert.equal(p([n4(2, "2026-12-01"), n4(4, "2026-12-02", "maths")]).remontee, false);
+  assert.equal(p([n4(4, "2026-12-01"), n4(1, "2026-12-02")]).remontee, false);
+  assert.deepEqual(p([]), { serie: 0, total: 0, matieres: 0, remontee: false });
 });

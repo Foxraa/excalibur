@@ -863,6 +863,7 @@ details.defis-jour>p{margin:0 0 8px}
 <script src="questions.js"></script>
 <script src="doublons.js"></script>
 <script src="evaluations.js"></script>
+<script src="cahier.js"></script>
 <script src="radar.js"></script>
 <script src="semaine.js"></script>
 <script src="tables.js"></script>
@@ -921,7 +922,7 @@ const SKINS={
     serie:n=>`${n} jours de pêche de suite, bravo ! Ton seau se remplit.`,fier:'Bravo, toute la rivière est fière de toi !',
     code:'[code du pêcheur/code de la pêcheuse]',tresor:'Le trésor de la cabane',accueil:'Bienvenue au bord de la rivière !',heros:'[Le pêcheur/La pêcheuse]',
     role:'[comme un jeune pêcheur/comme une jeune pêcheuse] au bord d\'une rivière (canne, bouchon, hameçon, poissons malins à attraper, patience et calme)',
-    badges:{b1:'Premier appât',b2:'Première prise',b3:'Pêche miraculeuse',b4:'Hameçon précis',b5:'Trois jours au bord de l\'eau',b6:'Semaine au bord de l\'eau',b7:'Pêch[eur/euse] fidèle',b8:'Tour des rivières',b9:'Bibliothèque de la cabane',b10:'[Code du pêcheur/Code de la pêcheuse]',b11:'Ça mord encore !',b12:'Trophée doré'}},
+    badges:{b1:'Premier appât',b2:'Première prise',b3:'Pêche miraculeuse',b4:'Hameçon précis',b5:'Trois jours au bord de l\'eau',b6:'Semaine au bord de l\'eau',b7:'Pêch[eur/euse] fidèle',b8:'Tour des rivières',b9:'Bibliothèque de la cabane',b10:'[Code du pêcheur/Code de la pêcheuse]',b11:'Ça mord encore !',b12:'Trophée doré',b13:'Trois belles prises',b14:'Filet en or',b15:'Vivier bien rempli',b16:'Trois rivières, trois prises',b17:'À contre-courant'}},
   mytho:{nom:'Mythologie · Olympe',ico:'🏛️',arme:{nom:'Bouclier',pluriel:'boucliers',ton:'ton bouclier',feminin:false},theme:'dans la Grèce antique, avec des dieux, des temples et un long voyage en mer plein de monstres à déjouer',
     devise:()=>`L'odyssée du savoir ${deP()}`,
     niveaux:`Petit[/e] berg[er/ère] d'Ithaque|Gardien[/ne] des chèvres|Cueill[eur/euse] d'olives|Apprenti[/e] scribe|Élève du vieux sage|Lect[eur/rice] de papyrus|Cont[eur/euse] de mythes|Ami[/e] des Muses|Jou[eur/euse] de lyre|Cour[eur/euse] d'Olympie|Lanc[eur/euse] de disque|Lutt[eur/euse] du stade|Champion[/ne] des jeux|Port[eur/euse] de bouclier|Gardien[/ne] du temple|Ami[/e] de la chouette|Apprenti[ héros/e héroïne]|Ram[eur/euse] du navire|Matelot d'Ithaque|Pilote du navire|Capitaine de la trirème|Explorat[eur/rice] des îles|Navigat[eur/rice] de la mer Égée|Échappé[/e] de la grotte du Cyclope|Plus mal[in/igne] que les Sirènes|Gardien[/ne] de l'outre des vents|Dompt[eur/euse] de Pégase|Cavali[er/ère] de Pégase|Ami[/e] des centaures|Élève du centaure|Gardien[/ne] du fil d'Ariane|[Héros/Héroïne] du labyrinthe|Cueill[eur/euse] de pommes d'or|Chass[eur/euse] de l'hydre|Port[eur/euse] de la Toison d'or|Argonaute|Messag[er/ère] d'Hermès|Forgeron[/ne] d'Héphaïstos|Arch[er/ère] d'Artémis|Conseill[er/ère] d'Athéna|Gardien[/ne] du trident|Ami[/e] de Poséidon|Stratège du cheval de bois|[Héros/Héroïne] de l'Odyssée|[Roi/Reine] d'Ithaque|Invité[/e] de l'Olympe|Gardien[/ne] de l'Olympe|Ami[/e] des dieux|[Demi-dieu/Demi-déesse]|Légende de l'Olympe`.split('|'),
@@ -935,7 +936,7 @@ const SKINS={
     serie:n=>`${n} jours de voyage de suite, bravo ! Ton navire file vers Ithaque.`,fier:'Bravo, tout l\'Olympe est fier de toi !',
     code:'[code du héros/code de l\'héroïne]',tresor:'Le trésor du temple',accueil:'Bienvenue en Grèce antique !',heros:'[Le héros/L\'héroïne]',
     role:'[comme un jeune héros/comme une jeune héroïne] de la mythologie grecque (long voyage en mer comme Ulysse, Cyclope à tromper par la ruse, chant des Sirènes à ne pas écouter, dieux de l\'Olympe, temples, courage et intelligence)',
-    badges:{b1:'Premier papyrus',b2:'Premier exploit',b3:'Bouclier sans faille',b4:'Flèche d\'Artémis',b5:'Trois jours de voyage',b6:'Semaine héroïque',b7:'Messag[er/ère] fidèle',b8:'Tour des îles grecques',b9:'Bibliothèque d\'Athéna',b10:'[Code du héros/Code de l\'héroïne]',b11:'Ruse d\'Ulysse',b12:'Couronne de laurier'}},
+    badges:{b1:'Premier papyrus',b2:'Premier exploit',b3:'Bouclier sans faille',b4:'Flèche d\'Artémis',b5:'Trois jours de voyage',b6:'Semaine héroïque',b7:'Messag[er/ère] fidèle',b8:'Tour des îles grecques',b9:'Bibliothèque d\'Athéna',b10:'[Code du héros/Code de l\'héroïne]',b11:'Ruse d\'Ulysse',b12:'Couronne de laurier',b13:'Triple couronne',b14:'Faveur des dieux',b15:'Dix lauriers',b16:'Trois temples',b17:'Retour d\'Ithaque'}},
   om:{nom:'OM · Vélodrome',ico:'⚽',arme:{nom:'Ballon',pluriel:'ballons',ton:'ton ballon',feminin:false},theme:'dans le grand stade de Marseille, avec un ballon, des supporters en bleu et blanc et des buts à marquer',
     devise:()=>`Droit au savoir ${deP()}`,
     niveaux:`Ramass[eur/euse] de balles|Petit[/e] supporter|Port[eur/euse] d'écharpe|Chant[eur/euse] du virage|Supporter du Vieux-Port|Abonné[/e] du Vélodrome|Jongl[eur/euse] du quartier|Jou[eur/euse] de la cour|Dribbl[eur débutant/euse débutante]|Apprenti[ footballeur/e footballeuse]|Recrue du centre de formation|Gardien[/ne] remplaçant[/e]|Défens[eur/euse] du club|Milieu de terrain|Pass[eur décisif/euse décisive]|Tir[eur/euse] de coups francs|Spécialiste des corners|Tir[eur/euse] de penaltys|But[eur/euse] du quartier|Titulaire de l'équipe|Capitaine des minimes|Champion[/ne] du tournoi|Espoir du club|Débutant[/e] au Vélodrome|[Héros/Héroïne] du match|But[eur/euse] du Vélodrome|[Roi/Reine] du dribble|[Maître/Maîtresse] des passes|Mur de la défense|Gardien[/ne] des cages|Capitaine du Vélodrome|Chouchou du virage Sud|Idole du virage Nord|Champion[/ne] de France|Meilleur[ buteur/e buteuse] du championnat|Sélectionné[/e] en équipe de France|Jou[eur/euse] de Coupe d'Europe|Finaliste européen[/ne]|Champion[/ne] d'Europe|Ballon de bronze|Ballon d'argent|Ballon d'or|Fierté de la Canebière|Fierté de Marseille|Protégé[/e] de la Bonne Mère|Étoile du Vélodrome|Légende du Vieux-Port|Légende du virage|À jamais [le premier/la première]|Légende du Vélodrome`.split('|'),
@@ -949,7 +950,7 @@ const SKINS={
     serie:n=>`${n} jours d'entraînement de suite, bravo ! Le virage chante ton nom.`,fier:'Bravo, tout le Vélodrome est fier de toi !',
     code:'[code du joueur/code de la joueuse]',tresor:'Le trésor du vestiaire',accueil:'Bienvenue au Vélodrome !',heros:'[Le joueur/La joueuse]',
     role:'[comme un jeune footballeur/comme une jeune footballeuse] de l\'équipe de Marseille (match au Vélodrome, supporters en bleu et blanc qui chantent, passes, dribbles, buts, esprit d\'équipe, « Droit au but »)',
-    badges:{b1:'Premier entraînement',b2:'Premier match',b3:'Match parfait',b4:'Frappe en pleine lucarne',b5:'Trois jours d\'entraînement',b6:'Semaine de championnat',b7:'Supporter fidèle',b8:'Tour des stades',b9:'Bibliothèque du vestiaire',b10:'[Code du joueur/Code de la joueuse]',b11:'Remontada',b12:'Coupe aux grandes oreilles'}},
+    badges:{b1:'Premier entraînement',b2:'Premier match',b3:'Match parfait',b4:'Frappe en pleine lucarne',b5:'Trois jours d\'entraînement',b6:'Semaine de championnat',b7:'Supporter fidèle',b8:'Tour des stades',b9:'Bibliothèque du vestiaire',b10:'[Code du joueur/Code de la joueuse]',b11:'Remontada',b12:'Coupe aux grandes oreilles',b13:'Coup du chapeau',b14:'Série d\'invincibilité',b15:'Dix buts en or',b16:'Trois terrains, trois victoires',b17:'But de la remontée'}},
   gotham:{nom:'Batman & Joker · Gotham',ico:'🦇',arme:{nom:'Batarang',pluriel:'batarangs',ton:'ton batarang',feminin:false},theme:'dans une grande ville la nuit, avec un justicier masqué et un clown farceur à déjouer',
     devise:()=>`La ruse du savoir ${deP()}`,
     niveaux:`Petite chauve-souris|Chauve-souris du clocher|Gardien[/ne] du grenier|Apprenti[/e] détective|Détective débutant[/e]|Cherch[eur/euse] d'indices|Lect[eur/rice] d'empreintes|Ami[/e] du commissaire|Veill[eur/euse] des toits|Cour[eur/euse] des toits|Saut[eur/euse] de gouttières|Lanc[eur/euse] de batarang|Lanc[eur précis/euse précise]|Port[eur/euse] de cape|Cape de la nuit|Apprenti[ justicier/e justicière]|Justici[er débutant/ère débutante]|Justici[er/ère] du quartier|Justici[er/ère] de la nuit|Pilote de moto|Pilote du bolide noir|Mécanicien[/ne] de la grotte|Gardien[/ne] de la grotte|Invent[eur/rice] de gadgets|[Maître/Maîtresse] des gadgets|Décod[eur/euse] d'énigmes|Déjou[eur/euse] de farces|Chass[eur/euse] de clowns|Vainqueur[/e] du clown farceur|Protect[eur/rice] du métro|Protect[eur/rice] du port|Protect[eur/rice] des ponts|Sentinelle de la tour|[Héros/Héroïne] des toits|[Héros/Héroïne] de la ville|[Héros/Héroïne] de bronze|[Héros/Héroïne] d'argent|[Héros/Héroïne] d'or|Chevali[er/ère] de la nuit|Chevali[er noir/ère noire]|Ombre de la ville|Gardien[/ne] du signal|Gardien[/ne] de la ville|[Maître/Maîtresse] détective|[Plus grand/Plus grande] détective|Protect[eur/rice] de Gotham|[Héros/Héroïne] de Gotham|Légende des toits|Légende de la nuit|Légende de Gotham`.split('|'),
@@ -963,7 +964,7 @@ const SKINS={
     serie:n=>`${n} nuits de garde de suite, bravo ! La ville peut dormir tranquille.`,fier:'Bravo, toute la ville est fière de toi !',
     code:'[code du justicier/code de la justicière]',tresor:'Le trésor de la grotte',accueil:'Bienvenue dans la grotte secrète !',heros:'[Le justicier/La justicière]',
     role:'[comme un jeune justicier masqué/comme une jeune justicière masquée] qui protège sa ville la nuit (cape, gadgets, indices à trouver, énigmes et farces d\'un clown farceur à déjouer), sans violence et sans reprendre les personnages ni les noms d\'une bande dessinée ou d\'un film',
-    badges:{b1:'Premier indice',b2:'Première mission',b3:'Lancer parfait',b4:'Coup précis',b5:'Trois nuits de garde',b6:'Semaine de justici[er/ère]',b7:'Justici[er/ère] fidèle',b8:'Tour de la ville',b9:'Bibliothèque du manoir',b10:'[Code du justicier/Code de la justicière]',b11:'[Le retour du justicier/Le retour de la justicière]',b12:'Insigne d\'or'}},
+    badges:{b1:'Premier indice',b2:'Première mission',b3:'Lancer parfait',b4:'Coup précis',b5:'Trois nuits de garde',b6:'Semaine de justici[er/ère]',b7:'Justici[er/ère] fidèle',b8:'Tour de la ville',b9:'Bibliothèque du manoir',b10:'[Code du justicier/Code de la justicière]',b11:'[Le retour du justicier/Le retour de la justicière]',b12:'Insigne d\'or',b13:'Trois affaires résolues',b14:'Nuit sans faute',b15:'Dix dossiers classés',b16:'Trois quartiers protégés',b17:'Sortie de l\'ombre'}},
   manga:{nom:'Manga · héros',ico:'💥',arme:{nom:'Katana',pluriel:'katanas',ton:'ton katana',feminin:false},theme:'en manga',
     devise:()=>`Le pouvoir du savoir ${deP()}`,
     niveaux:`Débutant[/e]|Balay[eur/euse] du dojo|Apprenti[/e]|Ceinture blanche|Ceinture jaune|Ceinture orange|Ceinture verte|Ceinture bleue|Ceinture marron|Ceinture noire|Disciple|Disciple appliqué[/e]|Disciple du sabre|Apprenti[/e] ninja|Ninja de l'ombre|Ninja du vent|[Héros/Héroïne]|[Héros/Héroïne] de bronze|[Héros/Héroïne] d'argent|[Héros/Héroïne] d'or|[Héros/Héroïne] de platine|[Héros/Héroïne] du quartier|[Héros/Héroïne] de la ville|Rival[/e] redoutable|Samouraï|Samouraï errant[/e]|Samouraï du clan|Champion[/ne] du tournoi|Capitaine d'équipe|Senpai|Grand[/e] senpai|[Maître/Maîtresse] du sabre|[Maître/Maîtresse] du shuriken|[Maître/Maîtresse] des éléments|Esprit du feu|Esprit de la foudre|Protect[eur/rice] du village|Chef de clan|Sensei|Grand[/e] sensei|Gardien[/ne] du torii|[Héros national/Héroïne nationale]|[Héros/Héroïne] du monde|[Héros/Héroïne] de la galaxie|[Maître/Maîtresse] ultime|Gardien[/ne] du dojo|Shogun|Grand[/e] shogun|Légende vivante|Légende du dojo`.split('|'),
@@ -977,7 +978,7 @@ const SKINS={
     serie:n=>`${n} jours de suite, bravo ! Ton entraînement paie.`,fier:'Bravo, tout le dojo est fier de toi !',
     code:'[code du héros/code de l\'héroïne]',tresor:'Le trésor du dojo',accueil:'Bienvenue au dojo !',heros:'[Le héros/L\'héroïne]',
     role:'[comme le héros/comme l\'héroïne] d\'un manga (mission, entraînement, pouvoir, boss à battre)',
-    badges:{b1:'Premier chapitre',b2:'Premier combat',b3:'Coup parfait',b4:'Attaque précise',b5:'Entraînement de 3 jours',b6:'Semaine [de héros/d\'héroïne]',b7:'Disciple fidèle',b8:'Grand voyageur',b9:'Bibliothèque du sensei',b10:'[Code du héros/Code de l\'héroïne]',b11:'[Le retour du héros/Le retour de l\'héroïne]',b12:'Médaille d\'or'}},
+    badges:{b1:'Premier chapitre',b2:'Premier combat',b3:'Coup parfait',b4:'Attaque précise',b5:'Entraînement de 3 jours',b6:'Semaine [de héros/d\'héroïne]',b7:'Disciple fidèle',b8:'Grand voyageur',b9:'Bibliothèque du sensei',b10:'[Code du héros/Code de l\'héroïne]',b11:'[Le retour du héros/Le retour de l\'héroïne]',b12:'Médaille d\'or',b13:'Triple combo',b14:'Combo ultime',b15:'Dix victoires éclatantes',b16:'Trois techniques maîtrisées',b17:'Éveil du pouvoir'}},
   fee:{nom:'Fée · magie',ico:'🧚',arme:{nom:'Baguette',pluriel:'baguettes',ton:'ta baguette',feminin:true},theme:'en monde des fées',
     devise:()=>`La magie du savoir ${deP()}`,
     niveaux:`Petite graine|Jeune pousse|Bourgeon|Pétale|Fleur des champs|Goutte de rosée|Papillon|Luciole|Luciole dorée|Lutin[/e]|Lutin[ farceur/e farceuse]|Lutin[ jardinier/e jardinière]|Gnome des racines|Ami[/e] des écureuils|Ami[/e] des licornes|Elfe des bois|Elfe des rivières|Esprit de la forêt|Esprit du vent|Esprit de la pluie|Élève de magie|Baguette de noisetier|Baguette de cristal|Fée de la rosée|Fée des fleurs|Fée des papillons|Fée d'argent|Fée de la pluie|Fée des saisons|Fée d'or|Fée de l'arc-en-ciel|Fée de la lune|Fée du soleil|Fée des étoiles|Fée des comètes|Reine des abeilles|Reine des fleurs|Reine des licornes|Reine de la forêt|Étoile filante|Aurore boréale|Gardienne de la source|Gardienne de la lune|Grande enchanteresse|Reine des fées|Impératrice des fées|Esprit des étoiles|Magie éternelle|Légende de la forêt|Légende enchantée`.split('|'),
@@ -991,7 +992,7 @@ const SKINS={
     serie:n=>`${n} jours de suite, bravo ! Ta magie grandit.`,fier:'Bravo, toute la forêt enchantée est fière de toi !',
     code:'code de la fée',tresor:'Le trésor de la forêt enchantée',accueil:'Bienvenue dans la forêt enchantée !',heros:'[Le petit magicien/La fée]',
     role:'[comme un apprenti magicien/comme une petite fée] (baguette, formule magique, sortilège à réussir)',
-    badges:{b1:'Premier grimoire',b2:'Premier sortilège',b3:'Baguette parfaite',b4:'Formule précise',b5:'Trois jours de magie',b6:'Semaine enchantée',b7:'Lutin[ fidèle/e fidèle]',b8:'Voyage enchanté',b9:'Bibliothèque des fées',b10:'Code de la fée',b11:'Ailes du courage',b12:'Poussière d\'or'}},
+    badges:{b1:'Premier grimoire',b2:'Premier sortilège',b3:'Baguette parfaite',b4:'Formule précise',b5:'Trois jours de magie',b6:'Semaine enchantée',b7:'Lutin[ fidèle/e fidèle]',b8:'Voyage enchanté',b9:'Bibliothèque des fées',b10:'Code de la fée',b11:'Ailes du courage',b12:'Poussière d\'or',b13:'Trois vœux exaucés',b14:'Pluie d\'étoiles',b15:'Dix sorts lumineux',b16:'Trois royaumes enchantés',b17:'Métamorphose'}},
   dino:{nom:'Préhisto · dinosaures',ico:'🦖',arme:{nom:'Massue',pluriel:'massues',ton:'ta massue',feminin:true},theme:'à l\'âge de pierre, avec des dinosaures',
     devise:()=>`Le feu du savoir ${deP()}`,
     niveaux:`Œuf de dino|Œuf qui craque|Bébé dino|Petit tricératops|Ramass[eur/euse] de cailloux|Cueill[eur/euse]|Cueill[eur/euse] de baies|Pêch[eur/euse] de la rivière|Pist[eur/euse]|Chass[eur/euse]|Chass[eur/euse] de mammouth|Taill[eur/euse] de silex|Taill[eur/euse] de lances|Peintre des cavernes|Cont[eur/euse] des cavernes|Ami[/e] des tricératops|Ami[/e] des diplodocus|Allum[eur/euse] de feu|Gardien[/ne] du feu|Gardien[/ne] de la grotte|Gardien[/ne] des œufs|Éclair[eur/euse] de la vallée|Explorat[eur/rice] du volcan|Cherch[eur/euse] de fossiles|Cavali[er/ère] de stégosaure|Cavali[er/ère] de diplodocus|Cavali[er/ère] de ptérodactyle|Guerri[er/ère] à massue|Guerri[er/ère] du volcan|Sage de la tribu|Chamane|Grand[/e] chamane|Chef de la tribu|Chef des tribus|Dompt[eur/euse] de vélociraptor|Dompt[eur/euse] de tricératops|Dompt[eur/euse] de ptérodactyle|Dompt[eur/euse] d'ankylosaure|Dompt[eur/euse] de spinosaure|Dompt[eur/euse] de T. rex|Ami[/e] du T. rex|[Roi/Reine] de la vallée|[Roi/Reine] du volcan|[Maître/Maîtresse] des glaciers|[Maître/Maîtresse] des dinos|[Seigneur/Dame] du Jurassique|[Seigneur/Dame] du Crétacé|Titan de la préhistoire|[Héros/Héroïne] de la préhistoire|Légende de la préhistoire`.split('|'),
@@ -1005,7 +1006,7 @@ const SKINS={
     serie:n=>`${n} jours de suite, bravo ! Toute la tribu danse autour du feu.`,fier:'Bravo, toute la tribu est fière de toi !',
     code:'code de la tribu',tresor:'Le trésor de la caverne',accueil:'Bienvenue dans la caverne !',heros:'[Le petit/La petite] sapiens',
     role:'[comme un petit explorateur/comme une petite exploratrice] de la préhistoire (tribu, caverne, feu à allumer, dinosaures), en rappelant si besoin que les humains et les dinosaures n\'ont jamais vécu à la même époque',
-    badges:{b1:'Première peinture',b2:'Première chasse',b3:'Silex parfait',b4:'Lance précise',b5:'Trois jours de chasse',b6:'Semaine du mammouth',b7:'Cueill[eur/euse] fidèle',b8:'Grand[/e] nomade',b9:'Grotte aux peintures',b10:'Code de la tribu',b11:'Le retour du T. rex',b12:'Pépite d\'ambre'}},
+    badges:{b1:'Première peinture',b2:'Première chasse',b3:'Silex parfait',b4:'Lance précise',b5:'Trois jours de chasse',b6:'Semaine du mammouth',b7:'Cueill[eur/euse] fidèle',b8:'Grand[/e] nomade',b9:'Grotte aux peintures',b10:'Code de la tribu',b11:'Le retour du T. rex',b12:'Pépite d\'ambre',b13:'Trois feux allumés',b14:'Grande chasse',b15:'Dix pépites',b16:'Trois territoires',b17:'Sortie de l\'ère glaciaire'}},
   galaxie:{nom:'Galaxie · sabres laser',ico:'🚀',arme:{nom:'Sabre laser',pluriel:'sabres laser',ton:'ton sabre laser',feminin:false},theme:'dans une galaxie lointaine, avec des chevaliers aux sabres laser',
     devise:()=>`La lumière du savoir ${deP()}`,
     niveaux:`Poussière d'étoile|Petit astéroïde|Mousse de la navette|Apprenti[/e] pilote|Cadet[/te] de l'espace|Cadet[ appliqué/te appliquée]|Mécanicien[/ne] de bord|Copilote|Pilote de navette|Pilote de chasseur|Navigat[eur/rice] des étoiles|Éclair[eur/euse] de la galaxie|Gardien[/ne] du hangar|Sentinelle de la station|Apprenti[ chevalier/e chevalière]|Port[eur/euse] de sabre bleu|Port[eur/euse] de sabre vert|Chevali[er/ère] de bronze|Chevali[er/ère] d'argent|Chevali[er/ère] d'or|Chevali[er/ère] des étoiles|Chevali[er/ère] de la nébuleuse|Explorat[eur/rice] de planètes|Ami[/e] des robots|Ami[/e] des extraterrestres|Protect[eur/rice] des lunes|Capitaine de vaisseau|Capitaine d'escadrille|Commandant[/e] de croiseur|Amiral[/e] de la flotte|Défens[eur/euse] des planètes|Gardien[/ne] de la station|Pilote d'élite|As de l'hyperespace|[Maître/Maîtresse] du sabre|[Maître/Maîtresse] de l'hyperespace|Sage des étoiles|Gardien[/ne] des comètes|Membre du grand conseil|[Grand maître/Grande maîtresse]|[Héros/Héroïne] de la nébuleuse|[Héros/Héroïne] des étoiles|Gardien[/ne] des planètes|Protect[eur/rice] de la galaxie|[Seigneur/Dame] des comètes|[Maître/Maîtresse] de la lumière|Gardien[/ne] de la lumière|Légende de l'hyperespace|[Héros/Héroïne] de la galaxie|Légende de la galaxie`.split('|'),
@@ -1019,7 +1020,7 @@ const SKINS={
     serie:n=>`${n} jours de suite, bravo ! Le savoir est puissant en toi.`,fier:'Bravo, toute la galaxie est fière de toi !',
     code:'[code du chevalier/code de la chevalière] des étoiles',tresor:'Le trésor de la station',accueil:'Bienvenue à bord !',heros:'[Le chevalier/La chevalière] des étoiles',
     role:'[comme un jeune apprenti chevalier/comme une jeune apprentie chevalière] des étoiles (mission dans l\'espace, sabre laser, vaisseau, planètes à explorer), sans reprendre les personnages ni les noms d\'un film',
-    badges:{b1:'Premier décollage',b2:'Premier duel',b3:'Tir parfait',b4:'Visée précise',b5:'Trois jours en orbite',b6:'Semaine dans les étoiles',b7:'Cadet[/te] fidèle',b8:'Voyage interstellaire',b9:'Archives de la station',b10:'[Code du chevalier/Code de la chevalière] des étoiles',b11:'[Le retour du chevalier/Le retour de la chevalière]',b12:'Étoile d\'or'}},
+    badges:{b1:'Premier décollage',b2:'Premier duel',b3:'Tir parfait',b4:'Visée précise',b5:'Trois jours en orbite',b6:'Semaine dans les étoiles',b7:'Cadet[/te] fidèle',b8:'Voyage interstellaire',b9:'Archives de la station',b10:'[Code du chevalier/Code de la chevalière] des étoiles',b11:'[Le retour du chevalier/Le retour de la chevalière]',b12:'Étoile d\'or',b13:'Trois étoiles alignées',b14:'Vitesse lumière',b15:'Constellation de dix étoiles',b16:'Trois planètes explorées',b17:'Retour dans la lumière'}},
   dresseur:{nom:'Pokémon · dresseur',ico:'🔴',arme:{nom:'Capsule',pluriel:'capsules',ton:'ta capsule',feminin:true},theme:'dans un monde de créatures imaginaires à attraper et à faire évoluer',
     devise:()=>`La capsule du savoir ${deP()}`,
     niveaux:`Œuf mystère|Œuf qui bouge|Petite créature|Apprenti[ dresseur/e dresseuse]|Dresseu[r débutant/se débutante]|Ramass[eur/euse] de baies|Lanc[eur/euse] de capsules|Lanc[eur précis/euse précise]|Ami[/e] des créatures|Explorat[eur/rice] des hautes herbes|Explorat[eur/rice] de la forêt|Explorat[eur/rice] des grottes|Pêch[eur/euse] de la rivière|Dresseu[r/se] de bronze|Dresseu[r/se] d'argent|Dresseu[r/se] d'or|Collectionn[eur/euse] de badges|Premier badge gagné|Trois badges gagnés|Cinq badges gagnés|Gardien[/ne] du sentier|Élev[eur/euse] de créatures|Soign[eur/euse] de créatures|Cherch[eur/euse] de créatures rares|Ami[/e] des créatures de feu|Ami[/e] des créatures d'eau|Ami[/e] des créatures des plantes|Ami[/e] des créatures de l'éclair|Voyag[eur/euse] des régions|Champion[/ne] d'arène|Champion[/ne] de la ville|Rival[/e] redoutable|Dresseu[r expert/se experte]|Dresseu[r/se] d'élite|Capitaine de l'équipe|Assistant[/e] du professeur|Professeur[/e] des créatures|[Maître/Maîtresse] des capsules|[Maître/Maîtresse] des évolutions|[Maître/Maîtresse] des hautes herbes|Gardien[/ne] des légendes|Ami[/e] des créatures légendaires|Finaliste du grand tournoi|Champion[/ne] du grand tournoi|Champion[/ne] de la région|[Maître/Maîtresse] des créatures|[Grand maître dresseur/Grande maîtresse dresseuse]|[Héros/Héroïne] des régions|Légende des dresseurs|Légende des créatures`.split('|'),
@@ -1033,7 +1034,7 @@ const SKINS={
     serie:n=>`${n} jours de suite, bravo ! Ton équipe devient plus forte.`,fier:'Bravo, toutes tes créatures sont fières de toi !',
     code:'[code du dresseur/code de la dresseuse]',tresor:'Le trésor du centre des créatures',accueil:'Bienvenue, jeune dresseu[r/se] !',heros:'[Le dresseur/La dresseuse]',
     role:'[comme un jeune dresseur/comme une jeune dresseuse] de créatures imaginaires (capsule à lancer, créature à attraper, évolution, badge d\'arène), sans reprendre les noms ni les créatures d\'un jeu vidéo',
-    badges:{b1:'Premier œuf',b2:'Première capture',b3:'Lancer parfait',b4:'Lancer précis',b5:'Trois jours d\'aventure',b6:'Semaine de dresseu[r/se]',b7:'Dresseu[r/se] fidèle',b8:'Grand voyage',b9:'Bibliothèque du professeur',b10:'[Code du dresseur/Code de la dresseuse]',b11:'[Le retour du dresseur/Le retour de la dresseuse]',b12:'Badge d\'or'}},
+    badges:{b1:'Premier œuf',b2:'Première capture',b3:'Lancer parfait',b4:'Lancer précis',b5:'Trois jours d\'aventure',b6:'Semaine de dresseu[r/se]',b7:'Dresseu[r/se] fidèle',b8:'Grand voyage',b9:'Bibliothèque du professeur',b10:'[Code du dresseur/Code de la dresseuse]',b11:'[Le retour du dresseur/Le retour de la dresseuse]',b12:'Badge d\'or',b13:'Trois captures parfaites',b14:'Série légendaire',b15:'Dix badges brillants',b16:'Trois arènes gagnées',b17:'Grande évolution'}},
   champignon:{nom:'Mario & Luigi · royaume champignon',ico:'🍄',arme:{nom:'Champignon',pluriel:'champignons',ton:'ton champignon',feminin:false},theme:'dans un royaume de champignons, avec deux frères plombiers qui sautent de tuyau en tuyau',
     devise:()=>`Le super pouvoir du savoir ${deP()}`,
     niveaux:`Petite pièce|Pièce d'or|Bloc de brique|Bloc mystère|Petit champignon|Apprenti[ plombier/e plombière]|Plombi[er débutant/ère débutante]|Saut[eur/euse] de tuyaux|Saut[eur/euse] de blocs|Ramass[eur/euse] de pièces|Collectionn[eur/euse] de pièces|Explorat[eur/rice] des tuyaux|Nag[eur sous-marin/euse sous-marine]|Grimp[eur/euse] de lianes|Cour[eur/euse] des plaines|Cour[eur/euse] du désert|Gliss[eur/euse] des neiges|Explorat[eur/rice] des grottes|Saut[eur/euse] de nuages|Plombi[er/ère] de bronze|Plombi[er/ère] d'argent|Plombi[er/ère] d'or|Ami[/e] des champignons|Ami[/e] des tortues|Gardien[/ne] des fleurs de feu|Lanc[eur/euse] de boules de feu|Port[eur/euse] de cape|Plan[eur/euse] des nuages|Saut parfait|Triple saut|Vainqueur[/e] du premier château|Vainqueur[/e] de trois châteaux|Vainqueur[/e] de cinq châteaux|[Héros/Héroïne] du monde 1|[Héros/Héroïne] du monde 4|[Héros/Héroïne] du monde 8|Gardien[/ne] de l'étoile|Ami[/e] des étoiles|Super plombi[er/ère]|Super [frère/sœur]|Capitaine du royaume|Chevali[er/ère] champignon|Protect[eur/rice] du royaume|Sauv[eur/euse] du château|[Maître/Maîtresse] des tuyaux|[Maître/Maîtresse] des blocs mystère|Champion[/ne] de la course|[Héros/Héroïne] du royaume|Légende des plombiers|Légende du royaume champignon`.split('|'),
@@ -1047,7 +1048,7 @@ const SKINS={
     serie:n=>`${n} jours de suite, bravo ! Tu sautes de victoire en victoire.`,fier:'Bravo, tout le royaume champignon est fier de toi !',
     code:'[code du plombier/code de la plombière]',tresor:'Le trésor du château',accueil:'Bienvenue au royaume champignon !',heros:'[Le plombier/La plombière]',
     role:'[comme un petit plombier courageux/comme une petite plombière courageuse] dans un royaume de champignons (tuyaux, blocs mystère, pièces à ramasser, château à atteindre), sans reprendre les personnages ni les noms d\'un jeu vidéo',
-    badges:{b1:'Premier niveau',b2:'Premier saut',b3:'Saut parfait',b4:'Atterrissage précis',b5:'Trois jours de course',b6:'Semaine au royaume',b7:'[Frère/Sœur] fidèle',b8:'Tour des mondes',b9:'Bibliothèque du château',b10:'[Code du plombier/Code de la plombière]',b11:'Vie en plus',b12:'Pièce d\'or géante'}},
+    badges:{b1:'Premier niveau',b2:'Premier saut',b3:'Saut parfait',b4:'Atterrissage précis',b5:'Trois jours de course',b6:'Semaine au royaume',b7:'[Frère/Sœur] fidèle',b8:'Tour des mondes',b9:'Bibliothèque du château',b10:'[Code du plombier/Code de la plombière]',b11:'Vie en plus',b12:'Pièce d\'or géante',b13:'Triple saut',b14:'Étoile d\'invincibilité',b15:'Dix pièces rouges',b16:'Trois châteaux conquis',b17:'Champignon géant'}},
   sorcier:{nom:'Harry Potter · sorciers',ico:'🪄',arme:{nom:'Écharpe',pluriel:'écharpes',ton:'ton écharpe',feminin:true},theme:'dans une école de magie installée dans un vieux château',
     devise:()=>`Le sortilège du savoir ${deP()}`,
     niveaux:`Petit[ curieux/e curieuse]|Lect[eur/rice] de grimoires|Élève de première année|Élève appliqué[/e]|Port[eur/euse] de baguette|Apprenti[ sorcier/e sorcière]|Apprenti[/e] des potions|Fais[eur/euse] d'étincelles|Ami[/e] des chouettes|Ami[/e] des chats noirs|Lanc[eur/euse] de sorts|Sort de lumière|Sort de lévitation|Élève de deuxième année|Élève de troisième année|Pilote de balai|Jou[eur/euse] de l'équipe de balai|Capitaine de l'équipe de balai|Préparat[eur/rice] de potions|[Maître/Maîtresse] des potions|Botaniste des plantes magiques|Gardien[/ne] de la bibliothèque|Lect[eur/rice] des vieux grimoires|Astronome de la tour|Ami[/e] des hippogriffes|Ami[/e] des dragons|Ami[/e] des centaures|Élève de cinquième année|Délégué[/e] de classe|Délégué[/e] en chef|Champion[/ne] du tournoi de magie|Explorat[eur/rice] de la forêt sombre|Duelliste|Duelliste redoutable|Sorci[er diplômé/ère diplômée]|Enchant[eur/eresse]|Grand[ enchanteur/e enchanteresse]|Professeur[/e] de sortilèges|Professeur[/e] de potions|Direct[eur adjoint/rice adjointe]|Gardien[/ne] des clés du château|Membre du conseil des sages|Mage|Grand[/e] mage|Archimage|Gardien[/ne] du château|Direct[eur/rice] de l'école|[Héros/Héroïne] du monde magique|Légende des sorciers|Légende de l'école de magie`.split('|'),
@@ -1061,7 +1062,7 @@ const SKINS={
     serie:n=>`${n} jours de suite, bravo ! Ta magie grandit chaque jour.`,fier:'Bravo, toute l\'école de magie est fière de toi !',
     code:'[code du sorcier/code de la sorcière]',tresor:'Le trésor du château',accueil:'Bienvenue à l\'école de magie !',heros:'L\'apprenti[ sorcier/e sorcière]',
     role:'[comme un apprenti sorcier/comme une apprentie sorcière] dans une école de magie (baguette, potion, grimoire, sortilège à réussir), sans reprendre les personnages, les lieux ni les noms d\'un livre ou d\'un film',
-    badges:{b1:'Premier grimoire',b2:'Premier sortilège',b3:'Formule parfaite',b4:'Baguette précise',b5:'Trois jours de magie',b6:'Semaine au château',b7:'Élève fidèle',b8:'Grand voyage en balai',b9:'Bibliothèque du château',b10:'[Code du sorcier/Code de la sorcière]',b11:'Le retour de l\'apprenti[/e]',b12:'Coupe d\'or'}},
+    badges:{b1:'Premier grimoire',b2:'Premier sortilège',b3:'Formule parfaite',b4:'Baguette précise',b5:'Trois jours de magie',b6:'Semaine au château',b7:'Élève fidèle',b8:'Grand voyage en balai',b9:'Bibliothèque du château',b10:'[Code du sorcier/Code de la sorcière]',b11:'Le retour de l\'apprenti[/e]',b12:'Coupe d\'or',b13:'Triple sortilège',b14:'Potion de chance',b15:'Dix points pour la maison',b16:'Trois matières magiques',b17:'Sort de métamorphose'}},
 };
 const skinId=()=>SKINS[cfg().skin]?cfg().skin:'excalibur';
 /* Clair ou sombre, pour tous les habillages : « auto » suit le réglage de l'ordinateur. */
@@ -1890,6 +1891,8 @@ function calculEtoiles(q){
   const reussis=all('quiz').filter(x=>x.termine&&!x.valide&&(x.leconIds||[]).join(',')===cle&&x.createdAt>Date.now()-7*864e5&&quizPct(x)>=.8).length;
   if(reussis){pts/=reussis>=2?4:2;d.push(reussis>=2?`Déjà réussi ${reussis} fois cette semaine : le quart des étoiles`:'Déjà réussi cette semaine : moitié des étoiles')}
   pts=Math.max(1,Math.round(pts));
+  // Quiz de clôture : un montant fixe, quel que soit le score. Raté, il rapporte moins que réussi.
+  if(q.cloture){const ok=clotureReussie(q);pts=ok?ETOILES_CLOTURE:1;d.splice(0,d.length,ok?`Leçon close : +${ETOILES_CLOTURE}`:'Leçon pas encore close : +1')}
   const ej=!q.defi&&etoileDuJour();
   return {pts,detail:d,bonusJour:!!(ej&&q.leconIds.length===1&&q.leconIds[0]===ej.id)};
 }
@@ -1904,6 +1907,7 @@ function joursActifs(){
 }
 const serie=()=>serieDe(joursActifs(),TODAY());
 const meilleureSerie=()=>meilleureSerieDe(joursActifs());
+const palmares=()=>palmaresNotes([...all('notes'),...evaluationsLecons(all('lecons')).filter(e=>e.criteres.length)]);
 const BADGES=[
   {id:'b1',nom:'Premier parchemin',desc:'Ajouter sa première leçon',test:()=>all('lecons').length>=1},
   {id:'b2',nom:'Adoubement',desc:'Terminer un quiz',test:()=>all('quiz').some(q=>q.termine)},
@@ -1916,10 +1920,19 @@ const BADGES=[
   {id:'b9',nom:'Bibliothèque de Merlin',desc:'20 leçons dans le cartable',test:()=>all('lecons').length>=20},
   {id:'b10',nom:'Code d\'honneur',desc:'5 routines complètes',test:()=>all('routine').filter(r=>routineDu(r.id).every(it=>r.items&&r.items[it.id])).length>=5},
   {id:'b11',nom:'Cœur de lion',desc:'Refaire un quiz raté et progresser',test:()=>{const by={};all('quiz').filter(q=>q.termine&&q.leconIds&&q.leconIds.length===1).sort((a,b)=>a.createdAt-b.createdAt).forEach(q=>{(by[q.leconIds[0]]=by[q.leconIds[0]]||[]).push(quizPct(q))});return Object.values(by).some(a=>a.length>1&&a[0]<.7&&Math.max(...a.slice(1))>a[0])}},
-  {id:'b12',nom:'Blason doré',desc:'Une note de 4 sur 4',test:()=>all('notes').some(n=>n.valeur/n.sur>=.8)},
+  {id:'b12',nom:'Blason doré',desc:'Une note de 4 sur 4',test:()=>all('notes').some(n=>n.valeur/n.sur>=.8)||palmares().total>=1},
+  // Les blasons des 4 sur 4 : notes et évaluations par compétence ensemble (palmaresNotes, evaluations.js).
+  {id:'b13',nom:'Triple éclat',desc:'3 notes de 4 sur 4 d\'affilée',test:()=>palmares().serie>=3},
+  {id:'b14',nom:'Lame de légende',desc:'5 notes de 4 sur 4 d\'affilée',test:()=>palmares().serie>=5},
+  {id:'b15',nom:'Trésor du royaume',desc:'10 notes de 4 sur 4 en tout',test:()=>palmares().total>=10},
+  {id:'b16',nom:'Trois bannières',desc:'Un 4 sur 4 dans 3 matières',test:()=>palmares().matieres>=3},
+  {id:'b17',nom:'Dragon vaincu',desc:'Un 4 sur 4 après un 1 ou un 2 dans la même matière',test:()=>palmares().remontee},
 ];
 function etatLecon(l){
   const qs=all('quiz').filter(q=>q.termine&&(q.leconIds||[]).includes(l.id));
+  // Close avec sa leçon du programme : elle ne revient plus en révision, même jamais testée.
+  const f=clotureLecon(l);
+  if(f)return {due:false,close:f,raison:'Leçon close',best:qs.length?Math.max(...qs.map(quizPct)):null,last:qs.map(q=>q.date).sort().pop()||null,prio:0};
   if(!qs.length)return (l.pointsFaibles||[]).length?{due:true,raison:'Point à travailler, jamais testé',best:null,last:null,prio:2.5}:{due:true,raison:'Jamais testée',best:null,last:null,prio:2};
   const best=Math.max(...qs.map(quizPct));const last=qs.map(q=>q.date).sort().pop();
   const intervalle=best<.5?1:best<.7?2:best<.9?5:10;const age=daysBetween(last,TODAY());
@@ -1971,7 +1984,7 @@ function creerPlanVac(v){
   /* « Mes pièges » d'abord : ces fiches visent exactement ses erreurs du classeur. */
   const prio=l=>{const e=etatLecon(l);return (e.best===null?e.prio:e.best<.7?3+(1-e.best):e.best<.9?1.5:.5)+(String(l.id).startsWith('pieges-')&&(e.best===null||e.best<.9)?1:0)+Math.min((l.pointsFaibles||[]).length,3)*.1};
   const groupes={francais:[],maths:[],autre:[]};
-  all('lecons').map(l=>({id:l.id,p:prio(l),d:l.date})).sort((a,b)=>b.p-a.p||(a.d<b.d?1:-1))
+  all('lecons').filter(l=>!clotureLecon(l)).map(l=>({id:l.id,p:prio(l),d:l.date})).sort((a,b)=>b.p-a.p||(a.d<b.d?1:-1))
     .forEach(x=>{const l=S.lecons.get(x.id);(groupes[l.matiere==='francais'||l.matiere==='maths'?l.matiere:'autre']).push(x.id)});
   /* Pas assez de leçons dans le cahier : on complète avec les leçons de référence des semaines déjà passées. */
   const L=lundisClasse();const passees=COURS?COURS.semaines.filter(s=>L[s.n-1]&&L[s.n-1]<v.debut).flatMap(s=>s.items.map(x=>x.id)):[];
@@ -2186,6 +2199,50 @@ function refLecon(id){
 function quizRef(id){const qs=all('quiz').filter(q=>q.termine&&!q.valide&&(q.leconIds||[]).includes('ref:'+id));return qs.length?Math.max(...qs.map(quizPct)):revValidee(id)||controleCours(id)?1:null}
 /* Révision validée à la main (valide:true) : ni questions ni étoiles, affichée « révisée ✓ ». */
 const revValidee=id=>all('quiz').some(q=>q.valide&&(q.leconIds||[]).includes('ref:'+id));
+/* Leçon close par l'enfant : le quiz de clôture (8 questions, niveau normal) réussi à 80 % au moins, donc 7 sur 8.
+   Seul un quiz de clôture réussi et complet est enregistré avec cloture:true.
+   Un parent peut aussi clore sans quiz : un document valide:true, cloture:true et termine:false, qui ne compte
+   donc ni pour les étoiles, ni pour les scores, ni pour les badges. Le serveur le réserve au code parent (parent.mjs). */
+const ETOILES_CLOTURE=5,SEUIL_CLOTURE=.8,BONNES_CLOTURE=Math.ceil(NIVEAU_QUIZ.normal.n*SEUIL_CLOTURE);
+const clotureReussie=q=>!!q.cloture&&!quizCoupe(q)&&quizPct(q)>=SEUIL_CLOTURE;
+// id : « ref:… », une leçon du programme. Celles du cahier n'ont pas de bouton : elles se closent avec leur leçon du programme.
+const clotureDe=id=>all('quiz').filter(q=>q.cloture&&(q.leconIds||[]).includes(id)).sort((a,b)=>a.createdAt-b.createdAt)[0]||null;
+function blocCloture(id){
+  const f=clotureDe(id);
+  if(f)return `<p class="small" style="margin-top:14px"><strong>Leçon close ✓</strong> ${f.valide?`Close par un parent, ${esc(longDate(f.date))}.`:`Tu as réussi le quiz de clôture ${esc(longDate(f.date))} : ${f.score}/${f.total}.`}</p>`;
+  if(!sample)return '';
+  return `<div class="stack" style="margin-top:14px"><p class="small muted">Tu penses tout savoir ? Réussis au moins ${BONNES_CLOTURE} questions sur ${NIVEAU_QUIZ.normal.n} pour clore la leçon et gagner ${ETOILES_CLOTURE} étoiles.</p><div class="row"><button class="btn primary" data-act="quiz-cloture" data-id="${esc(id)}">Clore la leçon</button></div></div>`;
+}
+// Le même quiz de clôture, depuis les lignes de « Mon année ».
+const btnClore=(id,titre)=>sample&&!clotureDe(id)?`<button class="btn small" data-act="quiz-cloture" data-id="${esc(id)}" aria-label="${esc('Clore : '+titre)}">Clore</button>`:'';
+const tagClose=(f,style='')=>`<span class="tag"${style} title="${esc(`${f.valide?'Close par un parent':'Quiz de clôture réussi'} le ${shortDate(f.date)}`)}">leçon close ✓</span>`;
+// Les leçons du programme liées à une leçon du cahier, et sa clôture : calculée, jamais enregistrée (cahier.js).
+const programmeLie=l=>COURS&&!l.special?leconsLiees(l,Object.values(COURS.lecons)):[];
+const clotureLecon=l=>COURS&&!l.special?clotureCahier(l,Object.values(COURS.lecons),c=>(clotureDe('ref:'+c.id)||{}).date||null):null;
+const tagCahier=(l,style='')=>{const f=clotureLecon(l);return f?`<span class="tag"${style} title="${esc('Close avec : '+f.lecons.map(c=>c.titre).join(' ; '))}">leçon close ✓</span>`:''};
+function cloreParent(id){
+  const l=refLecon(id);if(!state.parent||!l||clotureDe(id))return;
+  put('quiz',uid(),{leconIds:[id],matiere:l.matiere,titre:'Close par un parent : '+l.titre,date:TODAY(),createdAt:Date.now(),
+    questions:[],reponses:[],score:0,total:0,etoiles:0,termine:false,valide:true,cloture:true});
+}
+// Rouvrir : la clôture d'un parent est effacée ; un quiz de clôture réussi reste, avec ses étoiles, mais ne clôt plus.
+function rouvrirParent(id){
+  if(!state.parent)return;
+  all('quiz').filter(q=>q.cloture&&(q.leconIds||[]).includes(id)).forEach(q=>{
+    if(q.valide)del('quiz',q.id);else{const {cloture,...reste}=q;put('quiz',q.id,reste)}});
+}
+/* Espace parents, page « Leçons » : clore sans quiz ou rouvrir, matière par matière. */
+function vLeconsParents(){
+  const prog=COURS?Object.values(COURS.lecons):[];
+  const lies=new Map();all('lecons').forEach(l=>programmeLie(l).forEach(c=>lies.set(c.id,[...(lies.get(c.id)||[]),l.titre])));
+  const ligne=x=>{const id='ref:'+x.id,dans=lies.get(x.id)||[],f=clotureDe(id),s=semainesDe(x.id);
+    return `<div class="item"><div class="grow"><div class="t">${esc(x.titre)}</div><div class="small muted">${s.length?`Semaine${s.length>1?'s':''} ${s.join(', ')}`:''}${f?' '+tagClose(f):''}</div>${dans.length?`<div class="small muted">Dans le cahier : ${esc(dans.join(' ; '))}</div>`:''}</div><button class="btn small" data-act="${f?'lecon-rouvrir':'lecon-clore'}" data-id="${esc(id)}" aria-label="${esc((f?'Rouvrir : ':'Clore : ')+x.titre)}">${f?'Rouvrir':'Clore'}</button></div>`};
+  const mats=MATIERES.map(m=>({m,p:prog.filter(c=>c.matiere===m.id)})).filter(x=>x.p.length);
+  return `<section class="card stack"><h3>Clore une leçon sans quiz</h3>
+    <p class="small muted">Les leçons du programme (« Mon année »). Une leçon close compte comme faite, sans rapporter d'étoiles, et on peut toujours la relire. Les leçons du cahier sur le même sujet se closent avec elle et ne reviennent plus en révision ; si une leçon du cahier dépend de plusieurs leçons, il faut les clore toutes. « Rouvrir » annule, même quand c'est ${esc(prenom())} qui l'a close avec un quiz.</p>
+    ${mats.map(({m,p})=>{const n=p.filter(x=>clotureDe('ref:'+x.id)).length,pli='clore-'+m.id;
+      return `<details id="${pli}" ${ouvert(pli)}><summary>${esc(m.nom)} <span class="small muted">· ${n}/${p.length} close${n>1?'s':''}</span></summary><div class="stack" style="margin-top:8px">${p.map(ligne).join('')}</div></details>`}).join('')||'<p class="small muted">Aucune leçon pour l\'instant.</p>'}</section>`;
+}
 /* Les contrôles de classe : notes chiffrées et évaluations par critère rangées sur les leçons du cahier. */
 const controlesClasse=()=>[...all('notes').map(n=>({intitule:n.intitule,date:n.date,preuves:preuvesNote(n)})),
   ...all('lecons').flatMap(l=>(Array.isArray(l.evaluations)?l.evaluations:[]).map(e=>({intitule:e.intitule||l.titre,date:e.date||l.date,
@@ -2197,6 +2254,8 @@ function controleCours(id){
   return controleLecon(c.objectifs.filter(COMP),controlesClasse(),lundisClasse()[Math.min(...s)-1]||null);
 }
 function tagFaite(id,style=''){
+  const f=clotureDe('ref:'+id);
+  if(f)return tagClose(f,style);
   if(revValidee(id))return `<span class="tag"${style}>révisée ✓</span>`;
   const k=controleCours(id);
   return k?`<span class="tag"${style} title="${esc(`${k.intitule||'Contrôle'} du ${shortDate(k.date)}`)}">faite ✓ contrôle réussi</span>`:'';
@@ -2204,11 +2263,11 @@ function tagFaite(id,style=''){
 function itemCours(x){
   const c=cours(x.id);if(!c)return '';const best=quizRef(c.id);
   return `<div class="item clickable" data-act="cours" data-id="${esc(c.id)}"><div class="grow"><div class="t">${esc(c.titre)}</div><div class="small muted row" style="gap:6px">${mchip(c.matiere)}${x.revision?'<span class="tag">révision</span>':''}${c.complement?'<span class="tag">pour aller plus loin</span>':''}${tagFaite(c.id)}${best!==null&&all('quiz').some(q=>q.termine&&!q.valide&&(q.leconIds||[]).includes('ref:'+c.id))?`<span>meilleur quiz ${Math.round(best*100)} %</span>`:''}</div></div>
-    ${sample?`<button class="btn small" data-act="quiz-lecon" data-id="ref:${esc(c.id)}" data-niveau="normal">Quiz</button>`:''}<span aria-hidden="true">›</span></div>`;
+    ${sample?`<button class="btn small" data-act="quiz-lecon" data-id="ref:${esc(c.id)}" data-niveau="normal">Quiz</button>`:''}${btnClore('ref:'+c.id,c.titre)}<span aria-hidden="true">›</span></div>`;
 }
 function etatTravail(){
   const c={maitrise:0,ajour:0,revoir:0,jamais:0};
-  all('lecons').forEach(l=>{const e=etatLecon(l);if(e.best===null)c.jamais++;else if(e.due)c.revoir++;else if(e.best>=.9)c.maitrise++;else c.ajour++});
+  all('lecons').forEach(l=>{const e=etatLecon(l);if(e.close)c.maitrise++;else if(e.best===null)c.jamais++;else if(e.due)c.revoir++;else if(e.best>=.9)c.maitrise++;else c.ajour++});
   const t=TODAY(),lun=mondayOf(t),dim=addDays(lun,6);
   const dv=all('devoirs').filter(d=>d.pour>=lun&&d.pour<=dim);
   return {...c,total:all('lecons').length,dvFaits:dv.filter(d=>d.fait).length,dvTotal:dv.length,retard:all('devoirs').filter(d=>!d.fait&&d.pour<t).length};
@@ -2486,7 +2545,7 @@ function vVacances(){
   const sd=semaineDuJour(),sem=sd&&COURS.semaines.find(x=>x.n===sd.n);
   const ej=etoileDuJour(),plus=aReviser().filter(x=>x.l!==ej&&!p.jours.some(j=>j.lecon===x.l.id)).slice(0,3);
   const parMat=MATIERES.map(m=>{const ls=all('lecons').filter(l=>l.matiere===m.id);if(!ls.length)return '';const e=ls.map(etatLecon);
-    return `<div class="item"><span class="num" aria-hidden="true">${MAT_ICO[m.id]||'📘'}</span><div class="grow"><div class="t">${esc(m.nom)}</div><div class="small muted">${ls.length} leçon${ls.length>1?'s':''} · ${e.filter(x=>x.best!==null&&!x.due).length} à jour · ${e.filter(x=>x.due).length} à revoir</div></div></div>`}).join('');
+    return `<div class="item"><span class="num" aria-hidden="true">${MAT_ICO[m.id]||'📘'}</span><div class="grow"><div class="t">${esc(m.nom)}</div><div class="small muted">${ls.length} leçon${ls.length>1?'s':''} · ${e.filter(x=>!x.due).length} à jour · ${e.filter(x=>x.due).length} à revoir</div></div></div>`}).join('');
   return `${hero(nudge,stats)}
   ${jours.length?`${sel?`<section class="card mission"><div class="sec-title"><h3>${sel.date===t?'Ma mission du jour':`Ma mission du ${esc(longDate(sel.date))}`}</h3><span class="small muted">${sel.fait?'Tout est fait, bravo !':'+5 étoiles par tâche finie'}</span></div>
     ${sel.date>t?'<p class="small muted" style="margin-bottom:8px">Ce jour n\'est pas encore arrivé, mais tu peux prendre de l\'avance.</p>':''}
@@ -2528,7 +2587,7 @@ function vMatieres(){
   <div class="grid">${MATIERES.map(m=>{const ls=lec.filter(l=>l.matiere===m.id);const moy=moyenne(all('notes').filter(n=>n.matiere===m.id));const sues=ls.filter(l=>(etatLecon(l).best??0)>=.8).length;/* ce qui est su (80 % au meilleur quiz), plutôt que ce qui reste : moins décourageant */
     return `<button class="card mcard" style="--m:${m.c}" data-ico="${MAT_ICO[m.id]||'📘'}" data-act="matiere" data-v="${m.id}"><h3>${esc(m.nom)}</h3><div class="k small"><span><b>${ls.length}</b> leçon${ls.length>1?'s':''}</span>${moy!==null?`<span>Moyenne <b>${fmtN(moy)}</b>/${BAREME}</span>`:''}</div><span class="small muted">${ls.length?(sues===ls.length?'Tout est su ✓':sues?`✓ ${sues} déjà sue${sues>1?'s':''}`:'Fais un quiz pour commencer'):'Rien pour l\'instant'}</span></button>`}).join('')}</div>`;
 }
-function itemLecon(l){const e=etatLecon(l);return `<div class="item clickable" data-act="lecon" data-id="${l.id}"><div class="grow"><div class="t">${esc(l.titre)}</div><div class="small muted">${mchip(l.matiere)} ${esc(shortDate(l.date))}${e.best!==null?` · meilleur quiz ${Math.round(e.best*100)} %`:''}${e.due?' · <strong style="color:var(--warn)">à réviser</strong>':''}</div></div><span aria-hidden="true">›</span></div>`}
+function itemLecon(l){const e=etatLecon(l);return `<div class="item clickable" data-act="lecon" data-id="${l.id}"><div class="grow"><div class="t">${esc(l.titre)}</div><div class="small muted">${mchip(l.matiere)} ${esc(shortDate(l.date))}${e.best!==null?` · meilleur quiz ${Math.round(e.best*100)} %`:''}${e.due?' · <strong style="color:var(--warn)">à réviser</strong>':''}${e.close?' '+tagCahier(l):''}</div></div><span aria-hidden="true">›</span></div>`}
 function vMatiere(){
   const m=M(state.param);const ls=all('lecons').filter(l=>l.matiere===m.id).sort((a,b)=>a.date<b.date?1:-1);const ns=all('notes').filter(n=>n.matiere===m.id).sort((a,b)=>a.date<b.date?1:-1);const moy=moyenne(ns);
   return `<button class="btn ghost" data-act="tab" data-v="matieres">‹ Toutes les matières</button>
@@ -2784,6 +2843,7 @@ function vCours(){
   <section class="card"><h3>Je m'entraîne</h3>
     ${sample?`<p class="small muted" style="margin-bottom:10px">Des questions de plus en plus pointues sur cette leçon, avec l'explication à chaque fois.</p>
     <div class="row"><button class="btn" data-act="quiz-lecon" data-id="ref:${esc(c.id)}" data-niveau="facile">Facile (6 questions)</button><button class="btn primary" data-act="quiz-lecon" data-id="ref:${esc(c.id)}" data-niveau="normal">Normal (8 questions)</button><button class="btn" data-act="quiz-lecon" data-id="ref:${esc(c.id)}" data-niveau="defi">Défi (10 questions)</button></div>`:`<p class="small muted">Fais les exercices de la fiche, puis ouvre le corrigé. Les quiz arrivent quand la clé API est installée (fichier .env).</p>`}
+    ${blocCloture('ref:'+c.id)}
     ${qs.length?`<div class="stack" style="margin-top:14px"><p class="eyebrow">Mes résultats</p>${qs.slice(0,6).map(q=>`<div class="item small"><span class="grow">${esc(shortDate(q.date))} · ${esc(NIVEAU_QUIZ[q.niveau]?.label||'')}</span><b>${q.score}/${q.total}</b></div>`).join('')}</div>`:''}
   </section>`;
 }
@@ -2834,12 +2894,13 @@ function corpsLecon(l){
 function vLecon(){
   const l=S.lecons.get(state.param);if(!l)return `<div class="empty">Cette leçon n'existe plus.</div><button class="btn" data-act="tab" data-v="matieres">Retour</button>`;
   const c=l.cours||{};const qs=all('quiz').filter(q=>q.termine&&(q.leconIds||[]).includes(l.id)).sort((a,b)=>b.createdAt-a.createdAt);
-  const ask=state.ask[l.id]||{};
+  const ask=state.ask[l.id]||{},lies=programmeLie(l);
   return `<div class="row"><button class="btn ghost" data-act="matiere" data-v="${l.matiere}">‹ ${esc(M(l.matiere).nom)}</button></div>
   <article class="fiche"><div class="stack">
     <div class="row">${mchip(l.matiere)}<span class="small muted">${esc(longDate(l.date))}</span></div>
-    <h2>${esc(l.titre)}</h2>
+    <h2>${esc(l.titre)}</h2>${tagCahier(l,' style="align-self:flex-start"')}
     ${corpsLecon(l)}
+    ${lies.length?`<div class="small"><strong>${clotureLecon(l)?'Close avec':'Cette leçon sera close avec'} :</strong><div class="links">${lies.map(c=>`<button class="lchip" data-act="cours" data-id="${esc(c.id)}">${esc(c.titre)}${clotureDe('ref:'+c.id)?' ✓':''}</button>`).join('')}</div></div>`:''}
   </div></article>
   <section class="card"><h3>Je m'entraîne</h3><p class="small muted" style="margin-bottom:10px">Des questions de plus en plus pointues, avec l'explication à chaque fois.</p>
     <div class="row"><button class="btn" data-act="quiz-lecon" data-id="${l.id}" data-niveau="facile">Facile (6 questions)</button><button class="btn primary" data-act="quiz-lecon" data-id="${l.id}" data-niveau="normal">Normal (8 questions)</button><button class="btn" data-act="quiz-lecon" data-id="${l.id}" data-niveau="defi">Défi (10 questions)</button></div>
@@ -3092,17 +3153,17 @@ function nouvelleLecon(r,base){
 /* ---- Quiz ---- */
 /* La page où revenir si l'enfant fait autre chose pendant que le quiz se prépare. */
 const retourQuiz=()=>state.view==='quiz'?(state.quiz&&state.quiz.retour)||{view:'jour'}:{view:state.view,param:state.param};
-async function lancerQuiz(lecons,niveau,titre,matiere){
+async function lancerQuiz(lecons,niveau,titre,matiere,cloture=false){
   if(!sample){toast("Les quiz ont besoin de l'IA : elle se règle dans l'espace parents.");return}
   const q=state.quiz;
   if(q&&!q.fini){
-    if(!q.rep.length&&q.niveau===niveau&&q.leconIds.join()===lecons.map(l=>l.id).join()){go('quiz');return}
-    state.nouveauQuiz={lecons,niveau,titre,matiere,retour:retourQuiz()};go('quiz');return;
+    if(!q.rep.length&&q.niveau===niveau&&!!q.cloture===cloture&&q.leconIds.join()===lecons.map(l=>l.id).join()){go('quiz');return}
+    state.nouveauQuiz={lecons,niveau,titre,matiere,cloture,retour:retourQuiz()};go('quiz');return;
   }
-  return demarrerQuiz(lecons,niveau,titre,matiere);
+  return demarrerQuiz(lecons,niveau,titre,matiere,retourQuiz(),cloture);
 }
-async function demarrerQuiz(lecons,niveau,titre,matiere,retour=retourQuiz()){
-  const q=state.quiz={retour,loading:true,attente:true,titre,matiere,niveau,n:NIVEAU_QUIZ[niveau].n,ctx:contexteQuiz(lecons),leconIds:lecons.map(l=>l.id),competences:[...new Set(lecons.flatMap(l=>l.competences||[]))],questions:[],i:0,rep:[],indices:{},extra:{},brouillons:{}};go('quiz');
+async function demarrerQuiz(lecons,niveau,titre,matiere,retour=retourQuiz(),cloture=false){
+  const q=state.quiz={retour,cloture,loading:true,attente:true,titre,matiere,niveau,n:NIVEAU_QUIZ[niveau].n,ctx:contexteQuiz(lecons),leconIds:lecons.map(l=>l.id),competences:[...new Set(lecons.flatMap(l=>l.competences||[]))],questions:[],i:0,rep:[],indices:{},extra:{},brouillons:{}};go('quiz');
   await prepareQuestions(q,1);
 }
 /* La leçon à relire pendant que les premières questions se préparent. */
@@ -3186,8 +3247,9 @@ function vFinQuiz(){
   const fautes=q.questions.map((x,i)=>({x,r:q.rep[i],b:(q.brouillons||{})[i]})).filter(o=>!o.r.ok);
   return `<div class="quiz stack"><section class="card stack" style="text-align:center;align-items:center">
     <p class="eyebrow">${esc(q.titre)}</p><div class="score">${q.score}/${q.total}</div><p style="font-size:1.15rem">${esc(q.msg)}</p>
+    ${q.cloture?`<p><strong>${clotureReussie(q)?'Leçon close ✓':`Pas encore close : il faut au moins ${BONNES_CLOTURE} bonnes réponses sur ${NIVEAU_QUIZ.normal.n}. Relis la leçon et réessaie !`}</strong></p>`:''}
     <span class="pill">${STAR} +${q.etoiles} étoiles</span>${detailEtoiles(q)}
-    <div class="row" style="justify-content:center">${q.leconIds.length===1&&!String(q.leconIds[0]).startsWith('prog:')?(String(q.leconIds[0]).startsWith('ref:')?`<button class="btn" data-act="cours" data-id="${esc(String(q.leconIds[0]).slice(4))}">Relire la leçon</button>`:`<button class="btn" data-act="lecon" data-id="${q.leconIds[0]}">Relire la fiche</button>`):''}<button class="btn primary" data-act="retry-quiz">Nouveau quiz</button><button class="btn" data-act="tab" data-v="jour">Retour à aujourd'hui</button></div></section>
+    <div class="row" style="justify-content:center">${q.leconIds.length===1&&!String(q.leconIds[0]).startsWith('prog:')?(String(q.leconIds[0]).startsWith('ref:')?`<button class="btn" data-act="cours" data-id="${esc(String(q.leconIds[0]).slice(4))}">Relire la leçon</button>`:`<button class="btn" data-act="lecon" data-id="${q.leconIds[0]}">Relire la fiche</button>`):''}<button class="btn primary" data-act="retry-quiz">${q.cloture&&!clotureReussie(q)?'Réessayer de clore':'Nouveau quiz'}</button><button class="btn" data-act="tab" data-v="jour">Retour à aujourd'hui</button></div></section>
     ${fautes.length?`<section class="card stack"><h3>Je revois mes erreurs</h3>${fautes.map(({x,r,b})=>`<div class="answer">${illustration(x,true)}<p><strong>${rich(x.question)}</strong></p>${x.oral?`<p class="small">J'ai lu : <strong>${esc(x.oral)}</strong></p>`:''}<p class="small">Bonne réponse : <strong>${esc(x.type==='qcm'?x.choix[x.bonne]:x.type==='vf'?(x.bonne?'Vrai':'Faux'):x.reponses[0])}</strong></p><p class="small">${rich(x.explication||'')}</p>${b&&b.trim()?`<p class="small muted" style="margin-top:6px">Mon brouillon :</p><div class="brouillon-vu">${esc(b)}</div>`:''}</div>`).join('')}</section>`:''}</div>`;
 }
 async function repondre(v){
@@ -3209,7 +3271,7 @@ function finirQuiz(){
   const ce=calculEtoiles(q);q.etoiles=ce.pts;q.detailEtoiles=ce.detail;
   q.pointuesOk=q.questions.filter((x,i)=>x.difficulte>=3&&q.rep[i].ok).length;q.fini=true;
   const id=uid(),mv=nbMissions(),re=rangEpee();
-  put('quiz',id,{leconIds:q.leconIds,duree:Math.round((q.ms||0)/1000),competences:q.competences||[],matiere:q.matiere,titre:q.titre,niveau:q.niveau,date:TODAY(),createdAt:Date.now(),questions:q.questions,reponses:q.rep.map(r=>({v:r.v,ok:r.ok})),score:q.score,total:q.total,etoiles:q.etoiles,detailEtoiles:q.detailEtoiles,...(ce.bonusJour?{bonusJour:true}:{}),pointuesOk:q.pointuesOk,termine:true,
+  put('quiz',id,{leconIds:q.leconIds,duree:Math.round((q.ms||0)/1000),competences:q.competences||[],matiere:q.matiere,titre:q.titre,niveau:q.niveau,date:TODAY(),createdAt:Date.now(),questions:q.questions,reponses:q.rep.map(r=>({v:r.v,ok:r.ok})),score:q.score,total:q.total,etoiles:q.etoiles,detailEtoiles:q.detailEtoiles,...(ce.bonusJour?{bonusJour:true}:{}),pointuesOk:q.pointuesOk,termine:true,...(clotureReussie(q)?{cloture:true}:{}),
     ...(Object.values(q.brouillons||{}).some(b=>b&&b.trim())?{brouillons:q.questions.map((_,i)=>(q.brouillons[i]||'').trim())}:{})});
   gagne(q.etoiles,q.score===q.total&&!quizCoupe(q)?'Sans faute !':'');annonceMission(mv);annonceEpee(re);
 }
@@ -3584,18 +3646,19 @@ function vParents(){
   const ach=all('achats').filter(a=>a.statut==='demandé');const rec=all('recompenses').sort((a,b)=>a.cout-b.cout);
   // Dans l'ordre de ce qu'on vient faire : valider, suivre, gérer les récompenses, puis les réglages qu'on touche rarement.
   const zone=c.zone||ZONE_DEFAUT;
-  // Cinq pages : Suivi (ce qu'on vient voir presque à chaque fois), Réglages (récompenses, enfant, apparence, wifi),
+  // Six pages : Suivi (ce qu'on vient voir presque à chaque fois), Leçons (clore ou rouvrir), Réglages (récompenses, enfant, apparence, wifi),
   // Réglages IA (l'IA, la lecture des photos et les clés API), Coût (ce qu'ont coûté les requêtes IA, jour par jour)
   // et Mise à jour (nouvelle version du cartable sur GitHub).
-  const page=['reglages','reglages2','couts','maj'].includes(state.pp)?state.pp:'suivi';
+  const page=['lecons','reglages','reglages2','couts','maj'].includes(state.pp)?state.pp:'suivi';
   const onglet=(v,l)=>`<button class="btn ${page===v?'primary':''}" data-act="parent-page" data-v="${v}" aria-pressed="${page===v}">${l}</button>`;
-  return `<section class="card sec-title" style="padding-block:10px"><div class="row"><h3>Espace parents</h3>${onglet('suivi','📈 Suivi')}${onglet('reglages','⚙️ Réglages')}${onglet('reglages2','🤖 Réglages IA')}${onglet('couts','💶 Coût')}${onglet('maj','🔄 Mise à jour')}</div><button class="btn ghost" data-act="parent-off">Fermer</button></section>
+  return `<section class="card sec-title" style="padding-block:10px"><div class="row"><h3>Espace parents</h3>${onglet('suivi','📈 Suivi')}${onglet('lecons','📚 Leçons')}${onglet('reglages','⚙️ Réglages')}${onglet('reglages2','🤖 Réglages IA')}${onglet('couts','💶 Coût')}${onglet('maj','🔄 Mise à jour')}</div><button class="btn ghost" data-act="parent-off">Fermer</button></section>
   ${page==='suivi'?`<section class="card stack"><h3>À valider</h3>${ach.length?ach.map(a=>`<div class="reward"><span>${esc(titreDemande(a))} <span class="cost">${a.palier?'offert':a.cout}</span></span><span class="row"><button class="btn primary" data-act="valider" data-id="${a.id}">Accorder</button><button class="btn" data-act="refuser" data-id="${a.id}">Refuser</button></span></div>`).join(''):'<p class="small muted">Aucune demande en attente.</p>'}
     ${etoilesDetail()}</section>
   ${vQuizRecents()}
   ${vRadar(true)}
   ${vSemaine(`<div class="row"><button class="btn primary" data-act="tab" data-v="programme">🗺️ Programme CM1 : où en est ${esc(prenom())}</button></div>`)}
-  `:page==='couts'?vCouts()
+  `:page==='lecons'?vLeconsParents()
+  :page==='couts'?vCouts()
   :page==='maj'?vMaj()
   :page==='reglages2'?`<section class="card stack"><h3>🔑 Clés API</h3>${vCles()}</section>
   <section class="card stack"><h3>🤖 Intelligence artificielle</h3>
@@ -3816,13 +3879,14 @@ document.addEventListener('click',async e=>{
     case 'del-note':del('notes',id);state.confirm=null;break;
     case 'mode-del':state.delMode=!state.delMode;render();break;
     case 'quiz-lecon':{const l=S.lecons.get(id)||refLecon(id);if(l)lancerQuiz([l],el.dataset.niveau||'normal',l.titre,l.matiere);break}
+    case 'quiz-cloture':{const l=refLecon(id);if(l)lancerQuiz([l],'normal','Clore la leçon : '+l.titre,l.matiere,true);break}
     case 'quiz-matiere':{const ls=all('lecons').filter(l=>l.matiere===v).sort((a,b)=>a.date<b.date?1:-1).slice(0,8);if(ls.length)lancerQuiz(ls,el.dataset.niveau||'normal','Révision : '+M(v).nom,v);break}
     case 'quiz-reprendre':go('quiz');break;
     case 'quiz-ailleurs':{const r=state.quiz&&state.quiz.retour||{view:'jour'};go(r.view,r.param);break}
     case 'quiz-garder':state.nouveauQuiz=null;render();break;
-    case 'quiz-remplacer':{const c=state.nouveauQuiz;state.nouveauQuiz=null;if(c)demarrerQuiz(c.lecons,c.niveau,c.titre,c.matiere,c.retour);break}
+    case 'quiz-remplacer':{const c=state.nouveauQuiz;state.nouveauQuiz=null;if(c)demarrerQuiz(c.lecons,c.niveau,c.titre,c.matiere,c.retour,c.cloture);break}
     case 'quiz-go':{if(state.quiz)state.quiz.attente=false;render();window.scrollTo(0,0);break}
-    case 'retry-quiz':{const q=state.quiz;const ls=q.leconIds.map(i=>S.lecons.get(i)||progLecon(i)||refLecon(i)).filter(Boolean);if(ls.length)demarrerQuiz(ls,q.niveau,q.titre,q.matiere);break}
+    case 'retry-quiz':{const q=state.quiz;const ls=q.leconIds.map(i=>S.lecons.get(i)||progLecon(i)||refLecon(i)).filter(Boolean);if(ls.length)demarrerQuiz(ls,q.niveau,q.titre,q.matiere,retourQuiz(),!!q.cloture&&!(q.fini&&clotureReussie(q)));break}
     case 'quit-quiz':{const q=state.quiz;state.quiz=null;if(q&&String(q.leconIds[0]).startsWith('prog:')){if(state.parent)go('programme',q.matiere);else go('jour');break}if(q&&String(q.leconIds[0]).startsWith('ref:')){go('cours',String(q.leconIds[0]).slice(4));break}go(q&&q.leconIds.length===1&&S.lecons.has(q.leconIds[0])?'lecon':'jour',q&&q.leconIds[0]);break}
     case 'rep':repondre(v);break;
     case 'indice':state.quiz.indices[state.quiz.i]=true;render();break;
@@ -3869,6 +3933,8 @@ document.addEventListener('click',async e=>{
     case 'cle-tester':envoyerCle(v,{essai:true});break;
     case 'cle-oublier':envoyerCle(v,{oublier:true});break;
     case 'suggestions':SUGGESTIONS.forEach(([t,c])=>put('recompenses',uid(),{titre:t,cout:c}));break;
+    case 'lecon-clore':cloreParent(id);break;
+    case 'lecon-rouvrir':rouvrirParent(id);break;
     case 'parent-off':finParent();state.pp=null;render();break;
     case 'parent-page':state.pp=v;if(v==='couts')chargerCouts();if(v==='maj'&&!state.maj?.enCours)state.maj=null;render();window.scrollTo({top:0});break;
     case 'maj-verif':chargerMaj();render();break;
